@@ -1,1 +1,36 @@
 @import 'tailwindcss';
+
+/* 디자인 값은 여기서만 정한다. 예: --color-brand를 바꾸면 text-brand, bg-brand가 모두 바뀐다. */
+@theme {
+  --font-sans: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+  --color-brand: #4a2a6b;
+  --color-ink: #1f1a26;
+  --color-sub: #5f5769;
+  --color-line: #e6e1eb;
+  --color-band: #f3f1f5;
+
+  /* 번호 공: 1~10, 11~20, 21~30, 31~40, 41~45 */
+  --color-ball-1: #f5c518;
+  --color-ball-11: #2669d6;
+  --color-ball-21: #cc3a26;
+  --color-ball-31: #68707c;
+  --color-ball-41: #2a7f3c;
+}
+
+@layer base {
+  body {
+    background: var(--color-band);
+    color: var(--color-ink);
+    word-break: keep-all; /* 한글 단어 중간에서 줄이 바뀌지 않게 한다 */
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}

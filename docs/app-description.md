@@ -109,7 +109,7 @@ LottoMate는 단순한 로또 번호 조회 서비스가 아니라, 사용자의
 * 추첨 상태
 * 당첨번호 6개
 * 보너스 번호
-* 1등~5등 당첨금
+* 1~3등 당첨자 수와 당첨금 **[변경]** (원문은 1~5등 당첨금)
 
 ### 3.4 내 번호 당첨 결과 확인
 
@@ -280,36 +280,33 @@ MVP 2차에서는 다음 중 하나로 구현할 수 있다.
 
 로또 데이터는 동행복권 API 2개에서 가져온다. 아래에서 "확인"이라고 적은 내용은 2026-12-24에 직접 호출해 본 결과다.
 
-### 4.1 특정 회차 당첨번호
+### 4.1 회차 결과
+
+**[변경]** 원문의 당첨번호 API(`https://qr.dhlottery.co.kr/api/lottery/LOTTO/draw/{추첨회차}`) 대신 회차 결과 API를 쓴다. 원문의 API는 1152회부터만 조회되고 당첨자 수가 없다.
 
 ```text
-GET https://qr.dhlottery.co.kr/api/lottery/LOTTO/draw/{추첨회차}
+GET https://www.dhlottery.co.kr/lt645/selectPstLt645Info.do?srchLtEpsd={추첨회차}
+GET https://www.dhlottery.co.kr/lt645/selectPstLt645Info.do?srchStrLtEpsd={시작회차}&srchEndLtEpsd={끝회차}
 ```
 
-| 필드                | 설명     |
-| ----------------- | ------ |
-| round             | 추첨 회차  |
-| prize.prize1st    | 1등 당첨금 |
-| prize.prize2nd    | 2등 당첨금 |
-| prize.prize3rd    | 3등 당첨금 |
-| prize.prize4th    | 4등 당첨금 |
-| prize.prize5th    | 5등 당첨금 |
-| drawDate          | 추첨일    |
-| drawStatus        | 추첨 상태  |
-| drawNo1 ~ drawNo6 | 당첨번호   |
-| bonusNo           | 보너스 번호 |
-| expiredDate       | 만료일    |
+결과는 `data.list`에 회차마다 한 줄씩 온다.
 
-| drawStatus      | 의미    | 처리                            |
-| --------------- | ----- | ----------------------------- |
-| PRIZE_CONFIRMED | 추첨 완료 | 당첨번호 저장 후 사용자 결과 계산           |
-| NOT_DRAWN       | 미추첨   | 당첨번호 정보만 저장하고 후속 배치 중단        |
+| 필드                      | 설명                      |
+| ----------------------- | ----------------------- |
+| ltEpsd                  | 추첨 회차                   |
+| ltRflYmd                | 추첨일(yyyyMMdd)           |
+| tm1WnNo ~ tm6WnNo       | 당첨번호                    |
+| bnsWnNo                 | 보너스 번호                  |
+| rnk1WnAmt ~ rnk5WnAmt   | 1~5등 한 명당 당첨금. 1~3등만 저장 |
+| rnk1WnNope ~ rnk5WnNope | 1~5등 당첨자 수. 1~3등만 저장    |
 
 확인한 내용:
 
-- 미추첨 회차(1256회)는 당첨번호와 당첨금이 모두 0으로 내려온다. 원문과 같다.
-- **조회할 수 없는 회차도 HTTP 200으로 응답한다.** 본문이 `{"code":400,"message":"조회 가능 회차가 아니거나 ..."}` 형태이므로 HTTP 상태만 보고 성공으로 판단하면 안 된다.
-- **1152회(2024-12-28)부터 조회되고, 1151회까지는 조회되지 않는다.** 약 2년 치만 제공하는 것으로 보인다. **[변경]** 우선 1152회부터 최신 회차까지 저장하고, 1151회까지는 나중에 저장한다.
+- 1회부터 조회되고, 1000~1255회 256개를 요청 한 번으로 받을 수 있다.
+- 추첨 상태 필드가 없다. 추첨 전 회차(1256회)는 `data.list`가 빈 목록으로 온다.
+- 지급 만료일이 없다.
+- 1152~1255회의 추첨일, 당첨번호, 1~3등 당첨금이 원문의 API와 모두 같았다.
+- 추첨 직후 언제부터 조회되는지는 아직 확인하지 못했다.
 
 ### 4.2 특정 회차 당첨 판매점
 
@@ -318,6 +315,8 @@ GET https://www.dhlottery.co.kr/wnprchsplcsrch/selectLtWnShp.do?srchWnShpRnk={�
 ```
 
 조회등수는 1 또는 2다.
+
+당첨 한 건마다 한 줄이 오고, `data.total`은 그 등수의 당첨자 수와 같다.
 
 | 필드           | 설명        |
 | ------------ | --------- |
@@ -343,6 +342,7 @@ GET https://www.dhlottery.co.kr/wnprchsplcsrch/selectLtWnShp.do?srchWnShpRnk={�
 
 - **[변경]** 원문에 있던 `tm1ShpLctnAddr`~`tm4ShpLctnAddr`는 1212회 응답 91건 어디에도 없어 표에서 뺐다. 시·군·구는 전체 주소(`shpAddr`)에서 뽑는다.
 - **[변경]** 같은 판매점이 같은 등수와 구매 방식으로 여러 번 나온다. 1212회 2등의 한 판매점은 수동으로 5번 나왔다. 중복으로 버리지 않고 당첨 건수로 합산한다.
+- 조회등수에 3을 넣으면 3등이 아니라 1등과 2등을 합친 목록이 온다. 1200, 1212, 1254, 1255회에서 확인했다.
 - 온라인 판매처(`ltShpId = 51100000`)도 좌표와 함께 내려온다.
 - 1등 판매점은 262회부터 조회되고, 그 이전은 빈 목록이다.
 
@@ -370,7 +370,7 @@ GET https://www.dhlottery.co.kr/wnprchsplcsrch/selectLtWnShp.do?srchWnShpRnk={�
 | 상태              | 처리                    |
 | --------------- | --------------------- |
 | PRIZE_CONFIRMED | 모든 후속 배치 진행           |
-| NOT_DRAWN       | 당첨번호 응답 저장 후 후속 배치 중단 |
+| NOT_DRAWN       | 저장하지 않고 후속 배치 중단 **[변경]** |
 
 ### 재시도
 

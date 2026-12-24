@@ -14,3 +14,7 @@ spring:
     hibernate:
       # 스키마는 Flyway로만 바꾼다.
       ddl-auto: validate
+
+app:
+  draw-api:
+    base-url: https://www.dhlottery.co.kr

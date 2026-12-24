@@ -160,18 +160,19 @@ CREATE INDEX idx_member_lotto_numbers_repeat_weekly
 
 ## lotto_draws
 
-원문과 같다.
+**[변경]** 원문에 1~3등 당첨자 수를 추가하고 4등과 5등 당첨금을 뺐다. 아래 SQL은 V1이다. 당첨자 수 컬럼은 V2에서 추가했고(V3과 V5에서 NULL 허용 여부만 바꿈), 4등과 5등 컬럼은 V4에서 없앴다.
 
 | 컬럼 | 타입 | 필수 | 설명 | 외부 필드 |
 |---|---|:-:|---|---|
 | id | BIGSERIAL | Y | 회차 ID | |
-| draw_no | INTEGER | Y | 회차 번호 | round |
-| draw_date | DATE | Y | 추첨일 | drawDate |
-| draw_status | VARCHAR(30) | Y | PRIZE_CONFIRMED, NOT_DRAWN | drawStatus |
-| number_1 ~ number_6 | SMALLINT | Y | 당첨번호. 미추첨이면 0 | drawNo1 ~ drawNo6 |
-| bonus_number | SMALLINT | Y | 보너스 번호 | bonusNo |
-| prize_1st ~ prize_5th | BIGINT | Y | 1~5등 당첨금 | prize.prize1st ~ prize5th |
-| expired_date | DATE | N | 만료일 | expiredDate |
+| draw_no | INTEGER | Y | 회차 번호 | ltEpsd |
+| draw_date | DATE | Y | 추첨일 | ltRflYmd |
+| draw_status | VARCHAR(30) | Y | PRIZE_CONFIRMED, NOT_DRAWN | 없음. 결과가 있는 회차만 PRIZE_CONFIRMED로 저장 **[변경]** |
+| number_1 ~ number_6 | SMALLINT | Y | 당첨번호 | tm1WnNo ~ tm6WnNo |
+| bonus_number | SMALLINT | Y | 보너스 번호 | bnsWnNo |
+| prize_1st ~ prize_3rd | BIGINT | Y | 1~3등 당첨금 **[변경]** | rnk1WnAmt ~ rnk3WnAmt |
+| winner_count_1st ~ winner_count_3rd | INTEGER | Y | 1~3등 당첨자 수 **[변경]** | rnk1WnNope ~ rnk3WnNope |
+| expired_date | DATE | N | 만료일 | 없음. 1200~1255회만 값이 있음 **[변경]** |
 | raw_response | JSONB | N | 외부 API 원본 응답 | |
 | created_at | TIMESTAMPTZ | Y | 생성 시각 | |
 | updated_at | TIMESTAMPTZ | Y | 수정 시각 | |
@@ -251,7 +252,15 @@ CREATE INDEX idx_lotto_draws_draw_status
     ON lotto_draws (draw_status);
 ```
 
-같은 회차를 다시 수집하면 `draw_no` 기준으로 덮어쓴다(upsert). `NOT_DRAWN`으로 저장된 회차는 이후 `PRIZE_CONFIRMED`로 갱신된다.
+같은 회차를 다시 수집하면 `draw_no` 기준으로 덮어쓴다(upsert). **[변경]** 추첨 전 회차는 저장하지 않는다.
+
+내 번호의 4등과 5등 당첨 판정은 그대로 한다. 당첨금은 5만 원과 5천 원으로 고정이다.
+
+1000회부터 최신 회차까지 채우려면 `backend/`에서 아래 명령을 실행한다. 이미 저장된 회차는 갱신한다.
+
+```bash
+./gradlew bootRun --args='--app.draw-backfill.enabled=true'
+```
 
 ## member_lotto_results
 
@@ -505,10 +514,14 @@ LATEST_DRAW:{drawNo}:{memberId}
 | 파일 | 만드는 시점 |
 |---|---|
 | `V1__create_lotto_draws.sql` | 뼈대 생성 |
-| `V2__create_members.sql` | 로그인 |
-| `V3__create_member_lotto_numbers.sql` | 내 번호 |
-| `V4__create_member_lotto_results.sql` | 당첨 결과 |
-| `V5__create_batch_job_history.sql` | 배치 |
+| `V2__add_winner_counts_to_lotto_draws.sql` | 회차 화면 |
+| `V3__allow_unknown_winner_counts.sql` | 회차 화면 |
+| `V4__drop_rank4_and_rank5_from_lotto_draws.sql` | 회차 화면 |
+| `V5__require_winner_counts.sql` | 회차 화면 |
+| `V6__create_members.sql` | 로그인 |
+| `V7__create_member_lotto_numbers.sql` | 내 번호 |
+| `V8__create_member_lotto_results.sql` | 당첨 결과 |
+| `V9__create_batch_job_history.sql` | 배치 |
 
 # JPA로 옮길 때 주의할 점
 
@@ -520,4 +533,4 @@ LATEST_DRAW:{drawNo}:{memberId}
 
 * **PostGIS:** 지도 기능에서 처음 필요하다. 로컬 이미지를 PostGIS가 포함된 것으로 바꾸고, Supabase에서는 `extensions` 스키마에 설치한다.
 * **`location` 컬럼:** 원문은 네이티브 쿼리로 채운다. 위도와 경도에서 자동 계산되는 generated column으로 만들면 JPA로 저장해도 값이 빠지지 않는다.
-* **과거 당첨 판매점:** 판매점은 262회부터 조회되지만 당첨번호는 1152회부터만 조회된다. `winning_stores.draw_no`가 `lotto_draws`를 참조하므로, 1151회까지의 판매점을 넣으려면 이 외래키를 빼거나 당첨번호를 다른 곳에서 구해야 한다.
+* **과거 당첨 판매점:** 판매점은 262회부터 조회되지만 회차는 1000회부터 저장한다. `winning_stores.draw_no`가 `lotto_draws`를 참조하므로, 999회까지의 판매점을 넣으려면 그 회차도 먼저 저장해야 한다. 회차 결과 API는 1회부터 조회된다. **[변경]**

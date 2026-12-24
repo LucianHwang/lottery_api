@@ -68,6 +68,7 @@ Authorization: Bearer {Supabase access token}
 
 | 메서드 | 경로 | 설명 | 인증 | 단계 |
 |---|---|---|---|---|
+| GET | `/draws` | 회차 목록 **[변경]** | 불필요 | 1차 |
 | GET | `/draws/latest` | 최신 회차 당첨번호 | 불필요 | 1차 |
 | GET | `/draws/{drawNo}` | 특정 회차 당첨번호 | 불필요 | 1차 |
 | GET | `/draws/{drawNo}/my-results` | 내 특정 회차 당첨 결과 | 필요 | 1차 |
@@ -131,9 +132,12 @@ Authorization: Bearer {Supabase access token}
   "prizes": {
     "rank1": 2654089032,
     "rank2": 67192128,
-    "rank3": 1524463,
-    "rank4": 50000,
-    "rank5": 5000
+    "rank3": 1524463
+  },
+  "winnerCounts": {
+    "rank1": 12,
+    "rank2": 79,
+    "rank3": 3482
   },
   "expiredDate": null
 }
@@ -141,13 +145,26 @@ Authorization: Bearer {Supabase access token}
 
 저장된 확정 회차가 하나도 없으면 `DRAW_NOT_FOUND`를 반환한다.
 
+**[변경]** `prizes`와 `winnerCounts`는 1~3등만 돌려준다. `winnerCounts`는 등수별 당첨자 수다. `expiredDate`는 회차 결과 API에 없어 `null`일 수 있다.
+
+### GET /draws
+
+**[변경]** 회차 화면에서 최신 회차와 지난 회차를 함께 보여주려고 추가했다. 추첨이 끝난 회차를 최신 회차부터 돌려준다. `content`의 항목은 `/draws/latest`와 같다.
+
+| 파라미터 | 기본값 | 범위 |
+|---|--:|---|
+| page | 0 | 0 이상 |
+| size | 20 | 1~100 |
+
+저장된 회차가 없으면 빈 목록을 돌려준다. 범위를 벗어난 값은 `COMMON_VALIDATION_ERROR`를 반환한다.
+
 ### GET /draws/{drawNo}
 
 응답 형식은 `/draws/latest`와 같다.
 
 **[변경]** 추첨 전 회차도 에러가 아니라 정상 응답으로 돌려주고, `drawStatus`에 `NOT_DRAWN`을 담는다. 화면은 이 값을 보고 번호와 당첨금 대신 "아직 추첨 전입니다"를 보여준다.
 
-**[변경]** 1차에는 1152회부터 저장한다. 저장되지 않은 회차는 `DRAW_NOT_FOUND`를 반환한다.
+**[변경]** 1차에는 1000회부터 저장한다. 저장되지 않은 회차는 `DRAW_NOT_FOUND`를 반환한다.
 
 | 코드 | 설명 |
 |---|---|

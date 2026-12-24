@@ -8,6 +8,7 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -39,6 +40,8 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health").permitAll()
                         // API 문서는 운영에서 springdoc 설정으로 끈다.
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        // 회차 조회는 로그인 없이 볼 수 있다. 회차별 내 결과 등 하위 주소는 로그인이 필요하다.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/draws", "/api/v1/draws/latest").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .build();

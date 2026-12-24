@@ -14,15 +14,22 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest
+import com.lottomate.draw.DrawController;
+import com.lottomate.draw.DrawService;
+
+@WebMvcTest(DrawController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("local")
 class SecurityConfigTest {
 
     @Autowired
     MockMvc mockMvc;
+
+    @MockitoBean
+    DrawService drawService;
 
     @ParameterizedTest
     @ValueSource(strings = {"capacitor://localhost", "https://localhost", "http://localhost:5173"})

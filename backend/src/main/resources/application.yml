@@ -16,5 +16,6 @@ spring:
       ddl-auto: validate
 
 app:
-  draw-api:
+  dhlottery:
     base-url: https://www.dhlottery.co.kr
+    request-interval: 2s

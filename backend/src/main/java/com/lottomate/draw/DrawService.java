@@ -3,9 +3,11 @@ package com.lottomate.draw;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,29 +17,45 @@ import com.lottomate.common.error.BusinessException;
 import com.lottomate.common.error.ErrorCode;
 import com.lottomate.draw.dto.DrawResponse;
 import com.lottomate.draw.external.FetchedDraw;
+import com.lottomate.store.WinningStoreService;
 
 @Service
 @Transactional(readOnly = true)
 public class DrawService {
 
     private final LottoDrawRepository lottoDrawRepository;
+    private final WinningStoreService winningStoreService;
 
-    public DrawService(LottoDrawRepository lottoDrawRepository) {
+    public DrawService(LottoDrawRepository lottoDrawRepository, WinningStoreService winningStoreService) {
         this.lottoDrawRepository = lottoDrawRepository;
+        this.winningStoreService = winningStoreService;
     }
 
     /** 추첨이 끝난 회차 중 가장 최근 회차 */
     public DrawResponse getLatest() {
         return lottoDrawRepository.findFirstByDrawStatusOrderByDrawNoDesc(DrawStatus.PRIZE_CONFIRMED)
-                .map(DrawResponse::from)
+                .map(draw -> DrawResponse.from(draw, !findDrawNosWithStores(List.of(draw)).isEmpty()))
                 .orElseThrow(() -> new BusinessException(ErrorCode.DRAW_NOT_FOUND));
     }
 
     /** 추첨이 끝난 회차 목록. 최신 회차부터 돌려준다. */
     public PageResponse<DrawResponse> getDraws(int page, int size) {
-        return PageResponse.from(lottoDrawRepository
-                .findByDrawStatusOrderByDrawNoDesc(DrawStatus.PRIZE_CONFIRMED, PageRequest.of(page, size))
-                .map(DrawResponse::from));
+        Page<LottoDraw> draws = lottoDrawRepository
+                .findByDrawStatusOrderByDrawNoDesc(DrawStatus.PRIZE_CONFIRMED, PageRequest.of(page, size));
+        Set<Integer> withStores = findDrawNosWithStores(draws.getContent());
+        return PageResponse.from(draws.map(draw -> DrawResponse.from(draw, withStores.contains(draw.getDrawNo()))));
+    }
+
+    /** 회차마다 묻지 않고 한 번에 조회한다. */
+    private Set<Integer> findDrawNosWithStores(List<LottoDraw> draws) {
+        return winningStoreService.findDrawNosWithStores(draws.stream().map(LottoDraw::getDrawNo).toList());
+    }
+
+    /** 범위 안에 저장된 회차의 당첨자 수 */
+    public Map<Integer, WinnerCounts> findWinnerCounts(int fromDrawNo, int toDrawNo) {
+        return lottoDrawRepository
+                .findByDrawNoBetweenAndDrawStatus(fromDrawNo, toDrawNo, DrawStatus.PRIZE_CONFIRMED).stream()
+                .collect(Collectors.toMap(LottoDraw::getDrawNo, LottoDraw::getWinnerCounts));
     }
 
     /** 저장된 가장 최근 회차 번호 */

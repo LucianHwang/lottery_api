@@ -10,7 +10,9 @@ public enum ErrorCode {
     COMMON_INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버에 문제가 생겼습니다."),
 
     DRAW_NOT_FOUND(HttpStatus.NOT_FOUND, "회차 정보를 찾을 수 없습니다."),
-    DRAW_EXTERNAL_API_FAILED(HttpStatus.BAD_GATEWAY, "당첨번호를 가져오지 못했습니다.");
+    DRAW_EXTERNAL_API_FAILED(HttpStatus.BAD_GATEWAY, "당첨번호를 가져오지 못했습니다."),
+
+    STORE_EXTERNAL_API_FAILED(HttpStatus.BAD_GATEWAY, "당첨점을 가져오지 못했습니다.");
 
     private final HttpStatus status;
     private final String message;

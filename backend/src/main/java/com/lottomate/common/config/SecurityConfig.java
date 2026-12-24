@@ -42,6 +42,7 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // 회차 조회는 로그인 없이 볼 수 있다. 회차별 내 결과 등 하위 주소는 로그인이 필요하다.
                         .requestMatchers(HttpMethod.GET, "/api/v1/draws", "/api/v1/draws/latest").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/stores/winning").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .build();

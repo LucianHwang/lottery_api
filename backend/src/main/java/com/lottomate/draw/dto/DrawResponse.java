@@ -19,6 +19,7 @@ public record DrawResponse(
         @Schema(requiredMode = RequiredMode.REQUIRED) int bonusNumber,
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "1~3등 한 명당 당첨금") Prizes prizes,
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "1~3등 당첨자 수") Winners winnerCounts,
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = "저장된 당첨점이 있는지") boolean hasWinningStores,
         LocalDate expiredDate) {
 
     @Schema(name = "DrawPrizes")
@@ -35,13 +36,14 @@ public record DrawResponse(
             @Schema(requiredMode = RequiredMode.REQUIRED) int rank3) {
     }
 
-    public static DrawResponse from(LottoDraw draw) {
+    public static DrawResponse from(LottoDraw draw, boolean hasWinningStores) {
         PrizeAmounts p = draw.getPrizes();
         WinnerCounts w = draw.getWinnerCounts();
         return new DrawResponse(draw.getDrawNo(), draw.getDrawDate(), draw.getDrawStatus(),
                 draw.getNumbers(), draw.getBonusNumber(),
                 new Prizes(p.rank1(), p.rank2(), p.rank3()),
                 new Winners(w.rank1(), w.rank2(), w.rank3()),
+                hasWinningStores,
                 draw.getExpiredDate());
     }
 }

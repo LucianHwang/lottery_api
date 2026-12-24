@@ -89,7 +89,7 @@ Authorization: Bearer {Supabase access token}
 | GET | `/stores/search` | 지역/키워드 검색 | 불필요 | 2차 |
 | GET | `/stores/{storeId}` | 판매점 상세 | 불필요 | 2차 |
 | POST | `/internal/batches/draws/{drawNo}/winning-stores/fetch` | 당첨 판매점 수집 | Batch Secret | 2차 **[변경]** |
-| GET | `/stores/winning` | 당첨 판매점 목록 | 불필요 | 3차 |
+| GET | `/stores/winning` | 회차별 당첨 판매점 목록 | 불필요 | 1차 **[변경]** |
 | GET | `/my/locations` | 관심 위치 목록 | 필요 | 3차 |
 | POST | `/my/locations` | 관심 위치 저장 | 필요 | 3차 |
 | PATCH | `/my/locations/{locationId}` | 관심 위치 수정 | 필요 | 3차 |
@@ -139,6 +139,7 @@ Authorization: Bearer {Supabase access token}
     "rank2": 79,
     "rank3": 3482
   },
+  "hasWinningStores": true,
   "expiredDate": null
 }
 ```
@@ -146,6 +147,8 @@ Authorization: Bearer {Supabase access token}
 저장된 확정 회차가 하나도 없으면 `DRAW_NOT_FOUND`를 반환한다.
 
 **[변경]** `prizes`와 `winnerCounts`는 1~3등만 돌려준다. `winnerCounts`는 등수별 당첨자 수다. `expiredDate`는 회차 결과 API에 없어 `null`일 수 있다.
+
+**[변경]** `hasWinningStores`는 저장된 당첨점이 있는지를 뜻한다. 화면은 이 값이 `true`일 때만 당첨점 탭을 보여준다.
 
 ### GET /draws
 
@@ -169,6 +172,35 @@ Authorization: Bearer {Supabase access token}
 | 코드 | 설명 |
 |---|---|
 | DRAW_NOT_FOUND | 회차 정보 없음 |
+
+### GET /stores/winning
+
+한 회차의 1등과 2등 당첨점을 등수 순서로 모두 돌려준다. 로그인 없이 볼 수 있다.
+
+| 파라미터 | 필수 | 설명 |
+|---|:-:|---|
+| drawNo | Y | 회차 번호. 1 이상 |
+
+```json
+[
+  {
+    "storeId": 138,
+    "rank": 1,
+    "storeName": "부엉이로또명당",
+    "address": "경기 광주시 경충대로 2149",
+    "region": "경기",
+    "online": false,
+    "wins": [{ "selectionType": "MANUAL", "count": 5 }]
+  }
+]
+```
+
+* 같은 등수의 같은 판매점은 구매 방식이 달라도 한 줄로 합치고, 방식별 건수를 `wins`에 담는다.
+* `selectionType`은 `AUTO`, `MANUAL`, `SEMI_AUTO`, `UNKNOWN`이다. 동행복권이 구매 방식을 알려주지 않으면 `UNKNOWN`이다. 1200회의 2등이 그렇다.
+* `online`이 `true`면 인터넷 판매다. 등수별로 맨 뒤에 온다.
+* 저장된 당첨점이 없으면 빈 목록을 돌려준다.
+
+**[변경]** 원문의 등수, 지역, 정렬, 페이지 파라미터는 없앴다. 한 회차에 100곳 안팎이라 한 번에 받아 화면에서 거른다. 거리와 좌표는 3차에서 추가한다.
 
 ### GET /draws/{drawNo}/my-results
 
@@ -427,6 +459,7 @@ Supabase 계정은 있지만 회원 정보가 없으면 `MEMBER_NOT_REGISTERED`�
 | DRAW_NOT_FOUND | 회차 정보 없음 |
 | DRAW_NOT_CONFIRMED | 추첨 전 회차. 즉시 확인(`check-my-numbers`)에서만 사용 **[변경]** |
 | DRAW_EXTERNAL_API_FAILED | 당첨번호 외부 API 호출 실패 |
+| STORE_EXTERNAL_API_FAILED | 당첨 판매점 외부 API 호출 실패 |
 | DRAW_ALREADY_EXISTS | 이미 저장된 회차 |
 | BATCH_ALREADY_SUCCESS | 이미 성공한 배치 |
 | BATCH_RUNNING | 실행 중인 배치 |

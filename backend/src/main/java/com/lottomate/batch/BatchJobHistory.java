@@ -76,6 +76,10 @@ public class BatchJobHistory {
         this.errorMessage = errorMessage;
     }
 
+    public BatchJobName getJobName() {
+        return jobName;
+    }
+
     public BatchJobStatus getStatus() {
         return status;
     }

@@ -12,6 +12,8 @@ public interface LottoDrawRepository extends JpaRepository<LottoDraw, Long> {
 
     List<LottoDraw> findByDrawNoIn(Collection<Integer> drawNos);
 
+    List<LottoDraw> findByDrawNoBetweenAndDrawStatus(int from, int to, DrawStatus drawStatus);
+
     Optional<LottoDraw> findFirstByDrawStatusOrderByDrawNoDesc(DrawStatus drawStatus);
 
     Page<LottoDraw> findByDrawStatusOrderByDrawNoDesc(DrawStatus drawStatus, Pageable pageable);

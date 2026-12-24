@@ -33,7 +33,7 @@ class DrawControllerTest {
     private static final DrawResponse DRAW = new DrawResponse(1254, LocalDate.of(2026, 12, 12),
             DrawStatus.PRIZE_CONFIRMED, List.of(24, 33, 36, 39, 41, 43), 23,
             new DrawResponse.Prizes(1465062394L, 65993802L, 1596973L),
-            new DrawResponse.Winners(20, 74, 3058), LocalDate.of(2027, 12, 13));
+            new DrawResponse.Winners(20, 74, 3058), true, LocalDate.of(2027, 12, 13));
 
     @Autowired
     MockMvc mockMvc;
@@ -55,6 +55,7 @@ class DrawControllerTest {
                 .andExpect(jsonPath("$.data.prizes.rank1").value(1465062394L))
                 .andExpect(jsonPath("$.data.winnerCounts.rank1").value(20))
                 .andExpect(jsonPath("$.data.winnerCounts.rank3").value(3058))
+                .andExpect(jsonPath("$.data.hasWinningStores").value(true))
                 .andExpect(jsonPath("$.data.prizes.rank4").doesNotExist());
     }
 

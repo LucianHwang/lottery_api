@@ -13,8 +13,8 @@
 | lotto_draws | LottoDraw | 회차별 당첨번호와 당첨금 | 1차 | 같음 |
 | member_lotto_results | MemberLottoResult | 번호별 당첨 결과 | 1차 | user_lotto_results |
 | batch_job_history | BatchJobHistory | 배치 실행 이력 | 1차 | 같음 |
-| lottery_stores | LotteryStore | 판매점 마스터 | 2차 | 같음 |
-| winning_stores | WinningStore | 회차별 당첨 판매점 | 2차 **[변경]** | 같음 |
+| lottery_stores | LotteryStore | 판매점 마스터 | 1차 **[변경]** | 같음 |
+| winning_stores | WinningStore | 회차별 당첨 판매점 | 1차 **[변경]** | 같음 |
 | member_locations | MemberLocation | 관심 위치 | 3차 | user_locations |
 | member_push_tokens | MemberPushToken | FCM 토큰 | 푸시 도입 시점 **[변경]** | user_push_tokens |
 | member_notification_settings | MemberNotificationSetting | 알림 설정 | 푸시 도입 시점 **[변경]** | user_notification_settings |
@@ -256,7 +256,7 @@ CREATE INDEX idx_lotto_draws_draw_status
 
 내 번호의 4등과 5등 당첨 판정은 그대로 한다. 당첨금은 5만 원과 5천 원으로 고정이다.
 
-1000회부터 최신 회차까지 채우려면 `backend/`에서 아래 명령을 실행한다. 이미 저장된 회차는 갱신한다.
+회차는 1000회부터, 당첨점은 1100회부터 최신 회차까지 채우려면 `backend/`에서 아래 명령을 실행한다. 이미 저장된 회차는 갱신하고, 당첨점은 없는 회차만 최근 회차부터 채운다. 당첨점은 2초에 한 회차씩 받으므로 처음에는 5분 넘게 걸린다. 도중에 접속이 막혀 멈추면 나중에 다시 실행한다.
 
 ```bash
 ./gradlew bootRun --args='--app.draw-backfill.enabled=true'
@@ -341,7 +341,7 @@ CREATE INDEX idx_member_lotto_results_member_draw
 | WEEKLY_LOTTO_BATCH | 1차 |
 | FETCH_LOTTO_DRAW | 1차 |
 | CHECK_USER_LOTTO_RESULT | 1차 |
-| FETCH_WINNING_STORES | 2차 |
+| FETCH_WINNING_STORES | 1차 **[변경]** |
 | SEND_LOTTO_RESULT_NOTIFICATION | 푸시 도입 시점 |
 | SEND_NEARBY_WINNING_STORE_NOTIFICATION | 3차 |
 
@@ -376,28 +376,24 @@ CREATE UNIQUE INDEX ux_batch_job_history_success
     WHERE status = 'SUCCESS' AND forced = FALSE;
 ```
 
----
+## lottery_stores
 
-# 이후 단계 테이블
-
-제약조건과 인덱스는 원문 DDL을 바탕으로 해당 단계에서 다시 정리한다.
-
-## lottery_stores (2차)
+**[변경]** 회차 화면에 당첨점을 보여주려고 1차로 앞당겼다. 지금 만든 컬럼은 아래 SQL과 같고, 나머지는 지도 기능(2차)에서 추가한다.
 
 | 컬럼 | 타입 | 필수 | 설명 | 외부 필드 |
 |---|---|:-:|---|---|
 | id | BIGSERIAL | Y | 판매점 ID | |
-| source_store_id | VARCHAR(100) | N | 외부 판매점 ID | ltShpId |
+| source_store_id | VARCHAR(100) | Y | 외부 판매점 ID | ltShpId |
 | store_name | VARCHAR(200) | Y | 판매점명 | shpNm |
 | phone_number | VARCHAR(50) | N | 전화번호 | shpTelno |
-| region | VARCHAR(50) | N | 원본 region | region |
+| region | VARCHAR(50) | Y | 원본 region | region |
 | sido | VARCHAR(50) | N | 시/도 | region |
 | sigungu | VARCHAR(80) | N | 시/군/구 | shpAddr에서 추출 **[변경]** |
 | eupmyeondong | VARCHAR(100) | N | 읍/면/동 | |
 | address | VARCHAR(500) | Y | 전체 주소 | shpAddr |
 | road_address | VARCHAR(500) | N | 도로명 주소 | |
-| latitude | NUMERIC(10, 7) | Y | 위도 | shpLat |
-| longitude | NUMERIC(10, 7) | Y | 경도 | shpLot |
+| latitude | NUMERIC(10, 7) | N | 위도. 예전 회차에 빠진 값이 있을 수 있어 비워 둘 수 있게 함 **[변경]** | shpLat |
+| longitude | NUMERIC(10, 7) | N | 경도 | shpLot |
 | location | GEOGRAPHY(POINT, 4326) | Y | 위치 | shpLat + shpLot |
 | first_win_count | INTEGER | Y | 누적 1등 당첨 횟수 | |
 | second_win_count | INTEGER | Y | 누적 2등 당첨 횟수 | |
@@ -411,7 +407,27 @@ CREATE UNIQUE INDEX ux_batch_job_history_success
 * **[변경]** 실제 응답에 값이 없는 `address_part_1`~`address_part_4`를 없앴다.
 * **[변경]** `is_online`이 참인 판매점은 지도, 주변 조회, 주변 알림에서 제외한다. 당첨 판매점 목록에는 보여준다.
 
-## winning_stores (2차)
+```sql
+-- 판매점 마스터. 지도 기능에 필요한 컬럼(location, 누적 당첨 횟수 등)은 그때 추가한다.
+CREATE TABLE lottery_stores (
+    id BIGSERIAL PRIMARY KEY,
+    source_store_id VARCHAR(100) NOT NULL,
+    store_name VARCHAR(200) NOT NULL,
+    phone_number VARCHAR(50) NULL,
+    region VARCHAR(50) NOT NULL,
+    address VARCHAR(500) NOT NULL,
+    latitude NUMERIC(10, 7) NULL,
+    longitude NUMERIC(10, 7) NULL,
+    is_online BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX ux_lottery_stores_source_store_id
+    ON lottery_stores (source_store_id);
+```
+
+## winning_stores
 
 | 컬럼 | 타입 | 필수 | 설명 | 외부 필드 |
 |---|---|:-:|---|---|
@@ -423,14 +439,62 @@ CREATE UNIQUE INDEX ux_batch_job_history_success
 | selection_type_code | VARCHAR(10) | N | Q, M, B | atmtPsvYn |
 | selection_type_text | VARCHAR(30) | N | 자동, 수동, 반자동 | atmtPsvYnTxt |
 | win_count | INTEGER | Y | 같은 판매점 당첨 건수 | 같은 조합의 행 수 **[변경]** |
-| store_name_snapshot | VARCHAR(200) | N | 당첨 당시 판매점명 | shpNm |
-| store_address_snapshot | VARCHAR(500) | N | 당첨 당시 주소 | shpAddr |
+| store_name_snapshot | VARCHAR(200) | Y | 저장할 때의 판매점명 **[변경]** | shpNm |
+| store_address_snapshot | VARCHAR(500) | Y | 저장할 때의 주소 **[변경]** | shpAddr |
 | raw_response | JSONB | N | 외부 API 원본 응답. 합친 행을 배열로 저장 **[변경]** | |
 | created_at | TIMESTAMPTZ | Y | 생성 시각 | |
 
 * 유니크 기준은 원문대로 `draw_no, store_id, winning_rank, selection_type`이다.
 * **[변경]** 같은 조합이 여러 번 나오면 버리지 않고 `win_count`에 행 수를 저장한다. 다시 수집할 때는 더하지 않고 새 값으로 덮어쓴다.
 * **[변경]** 여러 행이 하나로 합쳐지므로 `external_row_no`를 없앴다.
+* **[변경]** 1100회부터 저장한다. 당첨 건수가 `lotto_draws`의 1등, 2등 당첨자 수와 같을 때만 저장한다.
+
+```sql
+-- 회차별 1등, 2등 당첨 판매점. 같은 판매점이 같은 방식으로 여러 번 당첨되면 win_count에 합친다.
+CREATE TABLE winning_stores (
+    id BIGSERIAL PRIMARY KEY,
+    draw_no INTEGER NOT NULL,
+    store_id BIGINT NOT NULL,
+    winning_rank SMALLINT NOT NULL,
+    selection_type VARCHAR(30) NOT NULL,
+    selection_type_code VARCHAR(10) NULL,
+    selection_type_text VARCHAR(30) NULL,
+    win_count INTEGER NOT NULL,
+    store_name_snapshot VARCHAR(200) NOT NULL,
+    store_address_snapshot VARCHAR(500) NOT NULL,
+    raw_response JSONB NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT fk_winning_stores_draw_no
+        FOREIGN KEY (draw_no)
+        REFERENCES lotto_draws (draw_no),
+
+    CONSTRAINT fk_winning_stores_store
+        FOREIGN KEY (store_id)
+        REFERENCES lottery_stores (id),
+
+    CONSTRAINT chk_winning_stores_rank
+        CHECK (winning_rank IN (1, 2)),
+
+    CONSTRAINT chk_winning_stores_selection_type
+        CHECK (selection_type IN ('AUTO', 'MANUAL', 'SEMI_AUTO', 'UNKNOWN')),
+
+    CONSTRAINT chk_winning_stores_win_count
+        CHECK (win_count >= 1)
+);
+
+CREATE UNIQUE INDEX ux_winning_stores_draw_store_rank_type
+    ON winning_stores (draw_no, store_id, winning_rank, selection_type);
+
+CREATE INDEX idx_winning_stores_store_id
+    ON winning_stores (store_id);
+```
+
+---
+
+# 이후 단계 테이블
+
+제약조건과 인덱스는 원문 DDL을 바탕으로 해당 단계에서 다시 정리한다.
 
 ## member_locations (3차)
 
@@ -519,9 +583,10 @@ LATEST_DRAW:{drawNo}:{memberId}
 | `V4__drop_rank4_and_rank5_from_lotto_draws.sql` | 회차 화면 |
 | `V5__require_winner_counts.sql` | 회차 화면 |
 | `V6__create_batch_job_history.sql` | 회차 자동 저장 배치 |
-| `V7__create_members.sql` | 로그인 |
-| `V8__create_member_lotto_numbers.sql` | 내 번호 |
-| `V9__create_member_lotto_results.sql` | 당첨 결과 |
+| `V7__create_winning_stores.sql` | 회차 화면의 당첨점 |
+| `V8__create_members.sql` | 로그인 |
+| `V9__create_member_lotto_numbers.sql` | 내 번호 |
+| `V10__create_member_lotto_results.sql` | 당첨 결과 |
 
 # JPA로 옮길 때 주의할 점
 
@@ -533,4 +598,4 @@ LATEST_DRAW:{drawNo}:{memberId}
 
 * **PostGIS:** 지도 기능에서 처음 필요하다. 로컬 이미지를 PostGIS가 포함된 것으로 바꾸고, Supabase에서는 `extensions` 스키마에 설치한다.
 * **`location` 컬럼:** 원문은 네이티브 쿼리로 채운다. 위도와 경도에서 자동 계산되는 generated column으로 만들면 JPA로 저장해도 값이 빠지지 않는다.
-* **과거 당첨 판매점:** 판매점은 262회부터 조회되지만 회차는 1000회부터 저장한다. `winning_stores.draw_no`가 `lotto_draws`를 참조하므로, 999회까지의 판매점을 넣으려면 그 회차도 먼저 저장해야 한다. 회차 결과 API는 1회부터 조회된다. **[변경]**
+* **과거 당첨 판매점:** 1100회부터 저장한다. **[변경]** 누적 당첨 횟수를 1100회부터만 셀지, 262회까지 더 받을지 정한다. `winning_stores.draw_no`가 `lotto_draws`를 참조하므로 999회까지의 판매점을 넣으려면 그 회차도 먼저 저장해야 한다.

@@ -1,0 +1,419 @@
+# API 초안
+
+- 원문: [백엔드 API 상세 명세서 v0.1](<archive/프로젝트 설계서/백엔드 API 상세 명세서.md>)
+- **[변경]** 은 확정된 결정에 따라 원문과 달라진 곳, **[제안 P번호]** 는 확인이 필요한 곳이다. 내용은 [decisions.md](decisions.md)에 있다.
+- 1차 API는 요청과 응답까지, 이후 단계는 목록만 적었다. 구현한 뒤에는 springdoc이 만드는 OpenAPI 명세가 기준이고, 프론트엔드 타입도 거기서 자동 생성한다.
+
+## 공통 규칙
+
+* 기본 경로는 `/api/v1`이다. 아래 표에서는 생략했다.
+* 프론트엔드는 환경변수로 받은 API 주소를 앞에 붙여 호출한다.
+* 엔티티를 그대로 반환하지 않고 DTO를 사용한다.
+* 본인 데이터인지는 서비스 계층에서 항상 확인한다.
+
+### 인증
+
+**[변경]** 로그인, 토큰 재발급, 로그아웃은 프론트엔드가 Supabase Auth로 직접 처리한다. 백엔드는 토큰을 발급하지 않고 검증만 한다.
+
+```http
+Authorization: Bearer {Supabase access token}
+```
+
+1. Supabase의 공개키(JWKS)로 서명을 확인하고, 발급자와 만료 시각을 확인한다.
+2. 토큰의 `sub`를 회원 ID로 사용한다.
+3. `members`에서 상태가 `ACTIVE`인지 확인한다. 탈퇴하거나 정지된 회원도 토큰이 만료되기 전까지는 서명이 유효하기 때문이다.
+
+### 응답 형식
+
+성공:
+
+```json
+{
+  "success": true,
+  "data": {},
+  "message": null
+}
+```
+
+실패:
+
+```json
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "code": "AUTH_INVALID_TOKEN",
+    "message": "유효하지 않은 인증 토큰입니다.",
+    "details": {}
+  }
+}
+```
+
+목록의 `data`:
+
+```json
+{
+  "content": [],
+  "page": 0,
+  "size": 20,
+  "totalElements": 120,
+  "totalPages": 6,
+  "hasNext": true
+}
+```
+
+---
+
+## 전체 목록
+
+| 메서드 | 경로 | 설명 | 인증 | 단계 |
+|---|---|---|---|---|
+| GET | `/draws/latest` | 최신 회차 당첨번호 | 불필요 | 1차 |
+| GET | `/draws/{drawNo}` | 특정 회차 당첨번호 | 불필요 | 1차 |
+| GET | `/draws/{drawNo}/my-results` | 내 특정 회차 당첨 결과 | 필요 | 1차 |
+| POST | `/draws/{drawNo}/check-my-numbers` | 내 저장 번호 즉시 확인 | 필요 | 1차 |
+| POST | `/members` | 회원 정보 등록 **[변경]** | 토큰만 | 1차 |
+| GET | `/members/me` | 내 정보 조회 **[변경]** | 필요 | 1차 |
+| PATCH | `/members/me` | 내 정보 수정 **[변경]** | 필요 | 1차 |
+| DELETE | `/members/me` | 회원 탈퇴 **[변경]** | 필요 | 1차 |
+| GET | `/my/lotto-numbers` | 내 번호 목록 | 필요 | 1차 |
+| GET | `/my/lotto-numbers/{lottoNumberId}` | 내 번호 상세 | 필요 | 1차 |
+| POST | `/my/lotto-numbers` | 내 번호 저장 | 필요 | 1차 |
+| PATCH | `/my/lotto-numbers/{lottoNumberId}` | 내 번호 수정 | 필요 | 1차 |
+| DELETE | `/my/lotto-numbers/{lottoNumberId}` | 내 번호 삭제 | 필요 | 1차 |
+| POST | `/internal/batches/weekly-lotto` | 주간 통합 배치 | Batch Secret | 1차 |
+| POST | `/internal/batches/draws/{drawNo}/fetch` | 당첨번호 수집 | Batch Secret | 1차 |
+| POST | `/internal/batches/draws/{drawNo}/check-user-results` | 전체 당첨 결과 계산 | Batch Secret | 1차 |
+| GET | `/stores/nearby` | 주변 판매점 | 불필요 | 2차 |
+| GET | `/stores/search` | 지역/키워드 검색 | 불필요 | 2차 |
+| GET | `/stores/{storeId}` | 판매점 상세 | 불필요 | 2차 |
+| POST | `/internal/batches/draws/{drawNo}/winning-stores/fetch` | 당첨 판매점 수집 | Batch Secret | 2차 **[변경]** |
+| GET | `/stores/winning` | 당첨 판매점 목록 | 불필요 | 3차 |
+| GET | `/my/locations` | 관심 위치 목록 | 필요 | 3차 |
+| POST | `/my/locations` | 관심 위치 저장 | 필요 | 3차 |
+| PATCH | `/my/locations/{locationId}` | 관심 위치 수정 | 필요 | 3차 |
+| DELETE | `/my/locations/{locationId}` | 관심 위치 삭제 | 필요 | 3차 |
+| POST | `/internal/batches/draws/{drawNo}/notifications/nearby-winning-stores/send` | 주변 당첨 판매점 알림 발송 | Batch Secret | 3차 |
+| POST | `/notifications/push-token` | FCM 토큰 등록 | 필요 | 푸시 도입 시점 **[변경]** |
+| DELETE | `/notifications/push-token` | FCM 토큰 비활성화 | 필요 | 푸시 도입 시점 **[변경]** |
+| GET | `/notifications/settings` | 알림 설정 조회 | 필요 | 푸시 도입 시점 **[변경]** |
+| PATCH | `/notifications/settings` | 알림 설정 수정 | 필요 | 푸시 도입 시점 **[변경]** |
+| GET | `/notifications/history` | 내 알림 이력 | 필요 | 푸시 도입 시점 **[변경]** |
+| POST | `/internal/batches/draws/{drawNo}/notifications/lotto-results/send` | 당첨 결과 알림 발송 | Batch Secret | 푸시 도입 시점 **[변경]** |
+| POST | `/my/lotto-numbers/parse-text` | 텍스트 번호 파싱 | 필요 | 4차 |
+| POST | `/my/lotto-numbers/scan` | QR/OCR 인식 결과 검증 | 필요 | 4차 |
+| GET | `/admin/batches/history` | 배치 실행 이력 | Admin | 관리자 기능 도입 시점 |
+| POST | `/admin/batches/draws/{drawNo}/rerun` | 배치 수동 재실행 | Admin | 관리자 기능 도입 시점 |
+
+**[변경]** `/auth/signup`, `/auth/login`, `/auth/refresh`, `/auth/logout`은 Supabase Auth가 대신하므로 없앴다.
+
+이후 단계 API의 요청과 응답은 원문 9~11장, 14장에 있고, 해당 단계에서 새 문서로 옮긴다.
+
+---
+
+# 1차 API 상세
+
+아래 응답 예시는 `data` 부분만 적었다.
+
+## 당첨번호
+
+### GET /draws/latest
+
+추첨이 끝난(`PRIZE_CONFIRMED`) 회차 중 가장 최근 회차를 반환한다. 로그인 없이 만드는 첫 기능이다.
+
+```json
+{
+  "drawNo": 1212,
+  "drawDate": "2026-02-21",
+  "drawStatus": "PRIZE_CONFIRMED",
+  "numbers": [5, 8, 25, 31, 41, 44],
+  "bonusNumber": 45,
+  "prizes": {
+    "rank1": 2654089032,
+    "rank2": 67192128,
+    "rank3": 1524463,
+    "rank4": 50000,
+    "rank5": 5000
+  },
+  "expiredDate": null
+}
+```
+
+저장된 확정 회차가 하나도 없으면 `DRAW_NOT_FOUND`를 반환한다.
+
+### GET /draws/{drawNo}
+
+응답 형식은 `/draws/latest`와 같다.
+
+**[변경]** 추첨 전 회차도 에러가 아니라 정상 응답으로 돌려주고, `drawStatus`에 `NOT_DRAWN`을 담는다. 화면은 이 값을 보고 번호와 당첨금 대신 "아직 추첨 전입니다"를 보여준다.
+
+**[변경]** 1차에는 1152회부터 저장한다. 저장되지 않은 회차는 `DRAW_NOT_FOUND`를 반환한다.
+
+| 코드 | 설명 |
+|---|---|
+| DRAW_NOT_FOUND | 회차 정보 없음 |
+
+### GET /draws/{drawNo}/my-results
+
+```json
+{
+  "draw": {
+    "drawNo": 1212,
+    "drawDate": "2026-02-21",
+    "drawStatus": "PRIZE_CONFIRMED",
+    "numbers": [5, 8, 25, 31, 41, 44],
+    "bonusNumber": 45
+  },
+  "results": [
+    {
+      "lottoNumberId": 10,
+      "title": "이번 주 번호",
+      "numbers": [5, 8, 25, 31, 41, 44],
+      "matchedCount": 6,
+      "bonusMatched": false,
+      "rank": 1,
+      "rankText": "1등",
+      "prizeAmount": 2654089032,
+      "checkedAt": "2026-02-21T20:58:00+09:00"
+    }
+  ]
+}
+```
+
+`results[].numbers`는 저장 번호의 현재 값이다. **[제안 P6]**
+
+### POST /draws/{drawNo}/check-my-numbers
+
+배치 실행 이후 결과가 없거나, 사용자가 직접 특정 회차 기준으로 저장 번호를 확인하고 싶을 때 사용한다. 요청 본문은 없다. 이미 결과가 있으면 중복 저장하지 않고 갱신한다.
+
+```json
+{
+  "drawNo": 1212,
+  "checkedCount": 3,
+  "results": [
+    {
+      "lottoNumberId": 10,
+      "title": "이번 주 번호",
+      "numbers": [5, 8, 25, 31, 41, 44],
+      "matchedCount": 6,
+      "bonusMatched": false,
+      "rank": 1,
+      "prizeAmount": 2654089032
+    }
+  ]
+}
+```
+
+추첨 전 회차면 `DRAW_NOT_CONFIRMED`를 반환한다.
+
+---
+
+## 회원
+
+### POST /members **[변경]**
+
+Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 정보가 아직 없는 상태에서 부르므로 유효한 토큰만 있으면 된다. 회원 ID와 이메일은 요청에서 받지 않고 토큰에서 읽는다. **[제안 P8, P11]**
+
+```json
+{
+  "nickname": "로또친구",
+  "termsAgreed": true,
+  "privacyAgreed": true,
+  "locationAgreed": false,
+  "pushAgreed": false
+}
+```
+
+| 필드 | 규칙 |
+|---|---|
+| nickname | 2~50자 |
+| termsAgreed | true 필수 |
+| privacyAgreed | true 필수 |
+| locationAgreed | boolean **[제안 P2]** |
+| pushAgreed | boolean **[제안 P2]** |
+
+이미 등록된 회원이면 `MEMBER_ALREADY_EXISTS`를 반환한다.
+
+### GET /members/me
+
+```json
+{
+  "id": "3f2b8c1e-5d4a-4c7b-9e21-6a0f5b7d8c90",
+  "email": "user@example.com",
+  "nickname": "로또친구",
+  "status": "ACTIVE",
+  "locationAgreed": false,
+  "pushAgreed": false,
+  "createdAt": "2026-07-08T10:00:00+09:00"
+}
+```
+
+Supabase 계정은 있지만 회원 정보가 없으면 `MEMBER_NOT_REGISTERED`를 반환한다. **[제안 P8]**
+
+### PATCH /members/me
+
+```json
+{
+  "nickname": "행운친구",
+  "locationAgreed": true,
+  "pushAgreed": true
+}
+```
+
+수정된 회원 정보를 반환한다.
+
+### DELETE /members/me
+
+회원 상태를 `WITHDRAWN`으로 바꾸고 탈퇴 시각을 기록한다.
+
+**[변경]** 원문은 요청에 비밀번호를 받아 확인하지만, 비밀번호는 Supabase만 알고 있으므로 받지 않는다. **[제안 P9]**
+
+---
+
+## 내 로또 번호
+
+### GET /my/lotto-numbers
+
+| 파라미터 | 타입 | 필수 | 설명 |
+|---|---|:-:|---|
+| page | Integer | N | 페이지 번호, 기본값 0 |
+| size | Integer | N | 페이지 크기, 기본값 20 |
+| includeDeleted | Boolean | N | 삭제 항목 포함 여부, 기본값 false |
+
+`content` 항목:
+
+```json
+{
+  "id": 10,
+  "title": "매주 쓰는 번호",
+  "numbers": [5, 8, 25, 31, 41, 44],
+  "targetDrawNo": null,
+  "repeatWeekly": true,
+  "memo": "고정 번호",
+  "notificationEnabled": true,
+  "createdAt": "2026-07-08T10:00:00+09:00",
+  "updatedAt": "2026-07-08T10:00:00+09:00"
+}
+```
+
+화면의 번호 카드에는 "최근 당첨 결과 요약"이 있지만 원문 응답에는 없다. **[제안 P12]**
+
+### GET /my/lotto-numbers/{lottoNumberId}
+
+```json
+{
+  "id": 10,
+  "title": "매주 쓰는 번호",
+  "numbers": [5, 8, 25, 31, 41, 44],
+  "targetDrawNo": null,
+  "repeatWeekly": true,
+  "memo": "고정 번호",
+  "notificationEnabled": true,
+  "latestResult": {
+    "drawNo": 1212,
+    "matchedCount": 6,
+    "bonusMatched": false,
+    "rank": 1,
+    "prizeAmount": 2654089032,
+    "checkedAt": "2026-02-21T21:00:00+09:00"
+  }
+}
+```
+
+화면의 "회차별 결과 목록"에 필요한 데이터도 원문 응답에는 없다. **[제안 P12]**
+
+### POST /my/lotto-numbers
+
+```json
+{
+  "title": "이번 주 번호",
+  "numbers": [5, 8, 25, 31, 41, 44],
+  "targetDrawNo": 1212,
+  "repeatWeekly": false,
+  "memo": "편의점에서 산 번호",
+  "notificationEnabled": true
+}
+```
+
+| 필드 | 규칙 |
+|---|---|
+| title | 필수, 1~100자 |
+| numbers | 필수, 정확히 6개, 1~45 정수, 중복 불가 |
+| targetDrawNo | 선택 **[제안 P5]** |
+| repeatWeekly | 필수 |
+| memo | 최대 500자 |
+| notificationEnabled | 필수 **[제안 P2]** |
+
+서버는 번호를 오름차순으로 정렬해 저장하고, 저장된 번호 세트를 반환한다.
+
+### PATCH /my/lotto-numbers/{lottoNumberId}
+
+요청 본문과 규칙은 저장과 같다. 수정된 번호 세트를 반환한다.
+
+### DELETE /my/lotto-numbers/{lottoNumberId}
+
+`deleted_at`만 기록하고 데이터는 남긴다.
+
+---
+
+## 내부 배치
+
+외부 사용자에게 노출하지 않는다. `X-BATCH-SECRET` 헤더를 확인한다. 스케줄러는 이 API를 거치지 않고 서비스를 직접 호출하며, 이 API는 수동 실행용이다.
+
+| API | 하는 일 |
+|---|---|
+| `POST /internal/batches/weekly-lotto` | 본문 `{"drawNo": 1212}`. 당첨번호 수집 → 상태 확인 → 결과 계산 |
+| `POST /internal/batches/draws/{drawNo}/fetch` | 당첨번호를 수집해 `lotto_draws`에 저장 |
+| `POST /internal/batches/draws/{drawNo}/check-user-results` | 확정된 회차의 전체 회원 결과 계산 |
+
+`weekly-lotto` 응답 예시. 1차에서 빠진 판매점과 알림 단계는 뺐다. **[변경]**
+
+```json
+{
+  "drawNo": 1212,
+  "drawStatus": "PRIZE_CONFIRMED",
+  "steps": [
+    { "jobName": "FETCH_LOTTO_DRAW", "status": "SUCCESS" },
+    { "jobName": "CHECK_USER_LOTTO_RESULT", "status": "SUCCESS" }
+  ]
+}
+```
+
+---
+
+# 에러 코드 (1차)
+
+| HTTP | 코드 | 설명 |
+|--:|---|---|
+| 400 | COMMON_INVALID_REQUEST | 잘못된 요청 |
+| 400 | COMMON_VALIDATION_ERROR | 입력값 검증 실패 |
+| 401 | AUTH_INVALID_TOKEN | 유효하지 않은 토큰 |
+| 401 | AUTH_EXPIRED_TOKEN | 만료된 토큰 |
+| 403 | AUTH_FORBIDDEN | 권한 없음 |
+| 404 | COMMON_NOT_FOUND | 리소스 없음 |
+| 409 | COMMON_CONFLICT | 중복 또는 충돌 |
+| 500 | COMMON_INTERNAL_ERROR | 서버 오류 |
+
+아래 코드는 원문에 HTTP 상태가 정해져 있지 않다. 구현할 때 정한다.
+
+| 코드 | 설명 |
+|---|---|
+| AUTH_WITHDRAWN_USER | 탈퇴 회원 |
+| AUTH_SUSPENDED_USER | 정지 회원 |
+| MEMBER_NOT_REGISTERED | 회원 정보가 아직 없음 **[변경]** |
+| MEMBER_ALREADY_EXISTS | 이미 등록된 회원 **[변경]** |
+| LOTTO_NUMBER_NOT_FOUND | 저장 번호 없음 |
+| LOTTO_NUMBER_INVALID_COUNT | 번호 개수 오류 |
+| LOTTO_NUMBER_DUPLICATED | 번호 중복 |
+| LOTTO_NUMBER_OUT_OF_RANGE | 번호 범위 오류 |
+| LOTTO_NUMBER_ACCESS_DENIED | 다른 사용자의 번호 접근 |
+| DRAW_NOT_FOUND | 회차 정보 없음 |
+| DRAW_NOT_CONFIRMED | 추첨 전 회차. 즉시 확인(`check-my-numbers`)에서만 사용 **[변경]** |
+| DRAW_EXTERNAL_API_FAILED | 당첨번호 외부 API 호출 실패 |
+| DRAW_ALREADY_EXISTS | 이미 저장된 회차 |
+| BATCH_ALREADY_SUCCESS | 이미 성공한 배치 |
+| BATCH_RUNNING | 실행 중인 배치 |
+| BATCH_FAILED | 배치 실패 |
+| BATCH_INVALID_SECRET | Batch Secret 오류 |
+
+**[변경]** 이메일 중복, 로그인 정보 불일치, Refresh Token 관련 코드 5개는 Supabase Auth가 처리하므로 없앴다.

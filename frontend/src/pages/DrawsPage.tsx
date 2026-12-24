@@ -34,7 +34,7 @@ export function DrawsPage() {
   return (
     <>
       <title>{`${latest.drawNo}회 당첨번호 | LottoMate`}</title>
-      <LatestDraw draw={latest} />
+      <LatestDraw key={latest.drawNo} draw={latest} />
       {past.length > 0 && (
         <section className="border-t-8 border-band">
           <h2 className="px-5 pt-4 pb-1.5 text-[19px] font-bold">지난 회차</h2>

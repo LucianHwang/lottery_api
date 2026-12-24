@@ -2,8 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useDraws } from '../features/draws/api.ts'
 import { LatestDraw } from '../features/draws/LatestDraw.tsx'
 import { PastDrawItem } from '../features/draws/PastDrawItem.tsx'
-
-const outlineButton = 'h-[50px] rounded-xl border border-[#b9afc4] px-6 font-semibold disabled:text-sub'
+import { OutlineButton } from '../shared/ui/OutlineButton.tsx'
 
 export function DrawsPage() {
   const {
@@ -24,9 +23,7 @@ export function DrawsPage() {
   if (isError && !draws) {
     return (
       <Message title="당첨번호를 불러오지 못했어요" description="인터넷 연결을 확인하고 다시 시도해 주세요.">
-        <button type="button" onClick={() => refetch()} className={outlineButton}>
-          다시 시도
-        </button>
+        <OutlineButton onClick={() => refetch()}>다시 시도</OutlineButton>
       </Message>
     )
   }
@@ -58,9 +55,9 @@ export function DrawsPage() {
                   이전 회차를 불러오지 못했어요. 다시 눌러 주세요.
                 </p>
               )}
-              <button type="button" disabled={isFetchingNextPage} onClick={() => fetchNextPage()} className={outlineButton}>
+              <OutlineButton disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
                 {isFetchingNextPage ? '불러오는 중' : '이전 회차 더 보기'}
-              </button>
+              </OutlineButton>
             </div>
           )}
         </section>

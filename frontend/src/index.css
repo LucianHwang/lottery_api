@@ -9,6 +9,8 @@
   --color-sub: #5f5769;
   --color-line: #e6e1eb;
   --color-band: #f3f1f5;
+  --color-outline: #b9afc4;
+  --color-brand-tint: #f3eff7;
 
   /* 번호 공: 1~10, 11~20, 21~30, 31~40, 41~45 */
   --color-ball-1: #f5c518;

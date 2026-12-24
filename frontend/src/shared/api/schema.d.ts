@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/stores/winning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 회차별 당첨점
+         * @description 1등과 2등 당첨점을 등수 순서로 모두 돌려준다. 저장된 당첨점이 없으면 빈 목록이다.
+         */
+        get: operations["getWinningStores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/draws": {
         parameters: {
             query?: never;
@@ -45,6 +65,34 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ApiResponseListWinningStoreResponse: {
+            success: boolean;
+            data: components["schemas"]["WinningStoreResponse"][];
+            message?: string;
+        };
+        WinningStoreResponse: {
+            /** Format: int64 */
+            storeId: number;
+            /**
+             * Format: int32
+             * @description 1 또는 2
+             */
+            rank: number;
+            storeName: string;
+            address: string;
+            /** @description 서울, 경기 등 */
+            region: string;
+            /** @description 인터넷 판매인지 */
+            online: boolean;
+            /** @description 구매 방식별 당첨 건수 */
+            wins: components["schemas"]["WinningStoreWin"][];
+        };
+        WinningStoreWin: {
+            /** @enum {string} */
+            selectionType: "AUTO" | "MANUAL" | "SEMI_AUTO" | "UNKNOWN";
+            /** Format: int32 */
+            count: number;
+        };
         ApiResponsePageResponseDrawResponse: {
             success: boolean;
             data: components["schemas"]["PageResponseDrawResponse"];
@@ -72,6 +120,8 @@ export interface components {
             prizes: components["schemas"]["DrawPrizes"];
             /** @description 1~3등 당첨자 수 */
             winnerCounts: components["schemas"]["DrawWinnerCounts"];
+            /** @description 저장된 당첨점이 있는지 */
+            hasWinningStores: boolean;
             /** Format: date */
             expiredDate?: string;
         };
@@ -109,6 +159,28 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getWinningStores: {
+        parameters: {
+            query: {
+                drawNo: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWinningStoreResponse"];
+                };
+            };
+        };
+    };
     getDraws: {
         parameters: {
             query?: {

@@ -37,4 +37,18 @@ public class DrawCollectService {
         drawService.saveAll(fetched);
         log.info("{}~{}회를 조회해 {}개 회차를 저장했다.", FIRST_DRAW_NO, lastDrawNo, fetched.size());
     }
+
+    /**
+     * 저장된 마지막 회차의 다음 회차부터 {@code targetDrawNo}회까지 저장한다. 지난주를 놓쳤으면 그 회차도 함께 채운다.
+     *
+     * @return {@code targetDrawNo}회의 결과를 저장했으면 true, 결과가 아직 없으면 false
+     */
+    public boolean collectUpTo(int targetDrawNo) {
+        int fromDrawNo = drawService.findLatestDrawNo()
+                .map(latest -> Math.min(latest + 1, targetDrawNo))
+                .orElse(FIRST_DRAW_NO);
+        List<FetchedDraw> fetched = drawApiClient.fetch(fromDrawNo, targetDrawNo);
+        drawService.saveAll(fetched);
+        return fetched.stream().anyMatch(draw -> draw.drawNo() == targetDrawNo);
+    }
 }

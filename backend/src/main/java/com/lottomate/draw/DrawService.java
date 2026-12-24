@@ -2,6 +2,7 @@ package com.lottomate.draw;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -37,6 +38,12 @@ public class DrawService {
         return PageResponse.from(lottoDrawRepository
                 .findByDrawStatusOrderByDrawNoDesc(DrawStatus.PRIZE_CONFIRMED, PageRequest.of(page, size))
                 .map(DrawResponse::from));
+    }
+
+    /** 저장된 가장 최근 회차 번호 */
+    public Optional<Integer> findLatestDrawNo() {
+        return lottoDrawRepository.findFirstByDrawStatusOrderByDrawNoDesc(DrawStatus.PRIZE_CONFIRMED)
+                .map(LottoDraw::getDrawNo);
     }
 
     /** 회차 번호를 기준으로 새로 저장하거나 갱신한다. */

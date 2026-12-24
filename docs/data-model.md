@@ -328,7 +328,7 @@ CREATE INDEX idx_member_lotto_results_member_draw
 | id | BIGSERIAL | Y | 배치 이력 ID |
 | job_name | VARCHAR(100) | Y | 배치명 |
 | draw_no | INTEGER | N | 대상 회차 |
-| status | VARCHAR(30) | Y | RUNNING, SUCCESS, FAILED, SKIPPED **[제안 P3]** |
+| status | VARCHAR(30) | Y | RUNNING, SUCCESS, FAILED, SKIPPED. 추첨 결과가 아직 없으면 SKIPPED **[변경]** |
 | attempt_no | INTEGER | Y | 시도 횟수 |
 | forced | BOOLEAN | Y | 강제 재실행 여부 **[변경]** |
 | started_at | TIMESTAMPTZ | Y | 시작 시각 |
@@ -518,10 +518,10 @@ LATEST_DRAW:{drawNo}:{memberId}
 | `V3__allow_unknown_winner_counts.sql` | 회차 화면 |
 | `V4__drop_rank4_and_rank5_from_lotto_draws.sql` | 회차 화면 |
 | `V5__require_winner_counts.sql` | 회차 화면 |
-| `V6__create_members.sql` | 로그인 |
-| `V7__create_member_lotto_numbers.sql` | 내 번호 |
-| `V8__create_member_lotto_results.sql` | 당첨 결과 |
-| `V9__create_batch_job_history.sql` | 배치 |
+| `V6__create_batch_job_history.sql` | 회차 자동 저장 배치 |
+| `V7__create_members.sql` | 로그인 |
+| `V8__create_member_lotto_numbers.sql` | 내 번호 |
+| `V9__create_member_lotto_results.sql` | 당첨 결과 |
 
 # JPA로 옮길 때 주의할 점
 

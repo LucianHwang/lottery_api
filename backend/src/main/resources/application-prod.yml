@@ -1,0 +1,17 @@
+# 운영용. 값은 모두 환경변수로 받고 기본값을 두지 않는다. 빠진 값이 있으면 기동에 실패한다.
+spring:
+  datasource:
+    # Supabase 연결 주소. 서버가 IPv4만 지원하면 Session pooler 주소를 사용한다.
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+app:
+  cors:
+    web-origins: ${WEB_ORIGINS}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

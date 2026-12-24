@@ -10,7 +10,7 @@
 | 프론트엔드 | React + Vite + TypeScript SPA. SSR 없음 | Capacitor는 정적 빌드가 필요하고, 검색 유입 계획이 없음 |
 | 프론트 라이브러리 | React Router, TanStack Query, Tailwind로 시작 | Zustand, React Hook Form, Zod는 필요해지면 추가 |
 | 프론트 폴더 구조 | `pages`, `features`, `shared` | 원문의 4계층(FSD)보다 단순하게 시작 |
-| 백엔드 | Java 21, Spring Boot, Spring Security, JPA, Gradle | |
+| 백엔드 | Java 17, Spring Boot, Spring Security, JPA, Gradle | 처음에는 Java 21로 정했으나, 개발 PC에 설치된 17로 낮춤 |
 | 데이터베이스 | PostgreSQL 17. 개발은 Docker, 운영은 Supabase | |
 | 마이그레이션 | Flyway. `ddl-auto`는 `validate` | |
 | 인증 | Supabase Auth로 로그인, Spring Boot에서 JWT 검증 | |

@@ -1,0 +1,15 @@
+# 로컬 개발용. 접속 정보는 루트의 docker-compose.yml과 같다.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/lottomate
+    username: lottomate
+    password: lottomate
+
+app:
+  cors:
+    web-origins:
+      - http://localhost:5173
+
+logging:
+  level:
+    org.hibernate.SQL: debug

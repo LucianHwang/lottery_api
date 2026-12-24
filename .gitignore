@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 비밀값
+.env
+.env.*
+!.env.example
+!.env.development
+
+# Claude Code 개인 설정
+.claude/settings.local.json

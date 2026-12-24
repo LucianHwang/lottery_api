@@ -1,0 +1,16 @@
+# 모든 환경의 공통 설정. 접속 정보는 application-local.yml, application-prod.yml에 둔다.
+spring:
+  application:
+    name: lottomate
+  profiles:
+    # 프로필을 지정하지 않으면 local로 실행한다. 운영에서는 SPRING_PROFILES_ACTIVE=prod를 지정한다.
+    default: local
+  autoconfigure:
+    exclude:
+      # 로그인은 Supabase Auth가 담당하므로 기본 사용자를 만들지 않는다.
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  jpa:
+    open-in-view: false
+    hibernate:
+      # 스키마는 Flyway로만 바꾼다.
+      ddl-auto: validate

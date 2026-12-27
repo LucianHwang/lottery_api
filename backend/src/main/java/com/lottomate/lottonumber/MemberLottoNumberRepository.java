@@ -1,5 +1,6 @@
 package com.lottomate.lottonumber;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,4 +29,21 @@ public interface MemberLottoNumberRepository extends JpaRepository<MemberLottoNu
             where n.memberId = :memberId and n.deletedAt is null
               and (n.repeatWeekly = true or n.targetDrawNo >= :nextDrawNo)""")
     long countToCheck(UUID memberId, int nextDrawNo);
+
+    /** 결과가 저장됐지만 아직 맞춰 보지 않은 번호가 있는 회차 */
+    @Query("""
+            select distinct d.drawNo from LottoDraw d, MemberLottoNumber n
+            where d.drawStatus = com.lottomate.draw.DrawStatus.PRIZE_CONFIRMED
+              and n.deletedAt is null and n.checkFromDrawNo <= d.drawNo
+              and (n.repeatWeekly = true or n.targetDrawNo = d.drawNo)
+              and not exists (select r.id from MemberLottoResult r where r.lottoNumber = n and r.drawNo = d.drawNo)""")
+    List<Integer> findDrawNosToCheck();
+
+    /** 이 회차에 아직 맞춰 보지 않은 모든 회원의 번호 */
+    @Query("""
+            select n from MemberLottoNumber n
+            where n.deletedAt is null and n.checkFromDrawNo <= :drawNo
+              and (n.repeatWeekly = true or n.targetDrawNo = :drawNo)
+              and not exists (select r.id from MemberLottoResult r where r.lottoNumber = n and r.drawNo = :drawNo)""")
+    List<MemberLottoNumber> findAllToCheck(int drawNo);
 }

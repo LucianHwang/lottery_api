@@ -5,9 +5,11 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,7 @@ import com.lottomate.draw.DrawCalendar;
 import com.lottomate.draw.DrawService;
 import com.lottomate.lottonumber.dto.LottoNumberRequest;
 import com.lottomate.lottonumber.dto.LottoNumberResponse;
+import com.lottomate.lottonumber.dto.LottoResultResponse;
 import com.lottomate.member.MemberService;
 
 @Service
@@ -29,11 +32,14 @@ public class MemberLottoNumberService {
     static final int MAX_NUMBERS_TO_CHECK = 100;
 
     private final MemberLottoNumberRepository repository;
+    private final MemberLottoResultService resultService;
     private final MemberService memberService;
     private final Clock clock;
 
-    public MemberLottoNumberService(MemberLottoNumberRepository repository, MemberService memberService, Clock clock) {
+    public MemberLottoNumberService(MemberLottoNumberRepository repository, MemberLottoResultService resultService,
+            MemberService memberService, Clock clock) {
         this.repository = repository;
+        this.resultService = resultService;
         this.memberService = memberService;
         this.clock = clock;
     }
@@ -41,13 +47,22 @@ public class MemberLottoNumberService {
     public PageResponse<LottoNumberResponse> getAll(UUID memberId, int page, int size) {
         memberService.getActive(memberId);
         int nextDrawNo = nextDrawNo();
-        return PageResponse.from(repository.findAllOf(memberId, nextDrawNo, PageRequest.of(page, size))
-                .map(number -> LottoNumberResponse.of(number, nextDrawNo)));
+        Page<MemberLottoNumber> numbers = repository.findAllOf(memberId, nextDrawNo, PageRequest.of(page, size));
+        Map<Long, MemberLottoResult> latest = resultService
+                .findLatest(numbers.stream().map(MemberLottoNumber::getId).toList());
+        return PageResponse.from(numbers
+                .map(number -> LottoNumberResponse.of(number, nextDrawNo, latest.get(number.getId()))));
     }
 
     public LottoNumberResponse get(UUID memberId, long id) {
         memberService.getActive(memberId);
-        return LottoNumberResponse.of(findOwn(memberId, id), nextDrawNo());
+        return toResponse(findOwn(memberId, id), nextDrawNo());
+    }
+
+    public PageResponse<LottoResultResponse> getResults(UUID memberId, long id, int page, int size) {
+        memberService.getActive(memberId);
+        findOwn(memberId, id);
+        return resultService.getByNumber(id, page, size);
     }
 
     @Transactional
@@ -60,8 +75,8 @@ public class MemberLottoNumberService {
         checkLimit(memberId, nextDrawNo);
 
         MemberLottoNumber number = new MemberLottoNumber(memberId, request.title(), request.numbers(), targetDrawNo,
-                request.memo());
-        return LottoNumberResponse.of(repository.saveAndFlush(number), nextDrawNo);
+                request.memo(), nextDrawNo);
+        return LottoNumberResponse.of(repository.saveAndFlush(number), nextDrawNo, null);
     }
 
     @Transactional
@@ -80,14 +95,19 @@ public class MemberLottoNumberService {
             }
         }
 
-        number.change(request.title(), request.numbers(), targetDrawNo, request.memo());
-        return LottoNumberResponse.of(repository.saveAndFlush(number), nextDrawNo);
+        number.change(request.title(), request.numbers(), targetDrawNo, request.memo(), nextDrawNo);
+        return toResponse(repository.saveAndFlush(number), nextDrawNo);
     }
 
     @Transactional
     public void delete(UUID memberId, long id) {
         memberService.getActive(memberId);
         findOwn(memberId, id).delete(OffsetDateTime.now(clock));
+    }
+
+    private LottoNumberResponse toResponse(MemberLottoNumber number, int nextDrawNo) {
+        return LottoNumberResponse.of(number, nextDrawNo,
+                resultService.findLatest(List.of(number.getId())).get(number.getId()));
     }
 
     private MemberLottoNumber findOwn(UUID memberId, long id) {

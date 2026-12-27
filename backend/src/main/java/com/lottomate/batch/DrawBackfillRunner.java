@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.lottomate.draw.DrawCollectService;
 import com.lottomate.draw.DrawService;
+import com.lottomate.lottonumber.MemberLottoResultService;
 import com.lottomate.store.WinningStoreCollectService;
 
 /**
@@ -21,18 +22,21 @@ class DrawBackfillRunner implements ApplicationRunner {
 
     private final DrawCollectService drawCollectService;
     private final DrawService drawService;
+    private final MemberLottoResultService resultService;
     private final WinningStoreCollectService winningStoreCollectService;
 
     DrawBackfillRunner(DrawCollectService drawCollectService, DrawService drawService,
-            WinningStoreCollectService winningStoreCollectService) {
+            MemberLottoResultService resultService, WinningStoreCollectService winningStoreCollectService) {
         this.drawCollectService = drawCollectService;
         this.drawService = drawService;
+        this.resultService = resultService;
         this.winningStoreCollectService = winningStoreCollectService;
     }
 
     @Override
     public void run(ApplicationArguments args) {
         drawCollectService.collectAll();
+        resultService.checkAll();
         drawService.findLatestDrawNo().ifPresent(winningStoreCollectService::collectUpTo);
     }
 }

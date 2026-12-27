@@ -11,32 +11,39 @@ import org.springframework.stereotype.Service;
 
 import com.lottomate.draw.DrawCalendar;
 import com.lottomate.draw.DrawCollectService;
+import com.lottomate.lottonumber.MemberLottoResultService;
 import com.lottomate.store.WinningStoreCollectService;
 
-/** 이번 주 회차와 당첨점을 저장하고 시도한 이력을 남긴다. */
+/** 이번 주 회차를 저장하고, 회원의 당첨 결과를 계산하고, 당첨점을 저장한다. 시도한 이력을 남긴다. */
 @Service
 public class DrawBatchService {
 
     private static final Logger log = LoggerFactory.getLogger(DrawBatchService.class);
 
     private final DrawCollectService drawCollectService;
+    private final MemberLottoResultService resultService;
     private final WinningStoreCollectService winningStoreCollectService;
     private final BatchJobHistoryRepository historyRepository;
     private final Clock clock;
 
-    public DrawBatchService(DrawCollectService drawCollectService,
+    public DrawBatchService(DrawCollectService drawCollectService, MemberLottoResultService resultService,
             WinningStoreCollectService winningStoreCollectService, BatchJobHistoryRepository historyRepository,
             Clock clock) {
         this.drawCollectService = drawCollectService;
+        this.resultService = resultService;
         this.winningStoreCollectService = winningStoreCollectService;
         this.historyRepository = historyRepository;
         this.clock = clock;
     }
 
-    /** 당첨점은 회차 결과가 저장된 뒤에만 가져온다. 당첨점만 늦게 올라오면 다음 시각에 당첨점만 다시 시도한다. */
+    /** 회차 결과가 저장된 뒤에만 나머지를 진행한다. 이미 끝난 작업은 건너뛰므로, 당첨점만 늦게 올라오면 다음 시각에 당첨점만 다시 시도한다. */
     public void collectThisWeek() {
         int drawNo = DrawCalendar.lastDrawNoOn(LocalDate.now(clock));
         if (run(BatchJobName.FETCH_LOTTO_DRAW, drawNo, () -> drawCollectService.collectUpTo(drawNo))) {
+            run(BatchJobName.CHECK_USER_LOTTO_RESULT, drawNo, () -> {
+                resultService.checkAll();
+                return true;
+            });
             run(BatchJobName.FETCH_WINNING_STORES, drawNo, () -> winningStoreCollectService.collectUpTo(drawNo));
         }
     }

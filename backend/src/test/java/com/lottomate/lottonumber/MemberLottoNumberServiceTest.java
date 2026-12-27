@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -39,9 +40,10 @@ class MemberLottoNumberServiceTest {
     private static final List<Integer> NUMBERS = List.of(5, 8, 25, 31, 41, 44);
 
     private final MemberLottoNumberRepository repository = mock(MemberLottoNumberRepository.class);
+    private final MemberLottoResultService resultService = mock(MemberLottoResultService.class);
     private final MemberService memberService = mock(MemberService.class);
-    private final MemberLottoNumberService service = new MemberLottoNumberService(repository, memberService,
-            Clock.fixed(Instant.parse("2026-12-28T03:00:00Z"), ZoneId.of("Asia/Seoul")));
+    private final MemberLottoNumberService service = new MemberLottoNumberService(repository, resultService,
+            memberService,            Clock.fixed(Instant.parse("2026-12-28T03:00:00Z"), ZoneId.of("Asia/Seoul")));
 
     @BeforeEach
     void setUp() {
@@ -129,6 +131,40 @@ class MemberLottoNumberServiceTest {
     }
 
     @Test
+    @DisplayName("번호나 회차를 고치면 다음 추첨부터 확인하고, 이름만 고치면 그대로 둔다")
+    void checksChangedNumberFromNextDraw() {
+        MemberLottoNumber number = stored(MEMBER, null);
+
+        service.update(MEMBER, 1, new LottoNumberRequest("이름만 고침", NUMBERS, null, true, null));
+        assertThat(number.getCheckFromDrawNo()).isEqualTo(1250);
+
+        service.update(MEMBER, 1, weekly(List.of(1, 2, 3, 4, 5, 6), null));
+        assertThat(number.getCheckFromDrawNo()).isEqualTo(1257);
+    }
+
+    @Test
+    @DisplayName("지난 번호를 매주 확인으로 바꿔도 그 사이의 회차는 확인하지 않는다")
+    void doesNotCheckPastDrawsAfterChangingSchedule() {
+        MemberLottoNumber number = stored(MEMBER, 1250);
+
+        service.update(MEMBER, 1, weekly(NUMBERS, null));
+
+        assertThat(number.isRepeatWeekly()).isTrue();
+        assertThat(number.getCheckFromDrawNo()).isEqualTo(1257);
+    }
+
+    @Test
+    @DisplayName("번호를 고치면 예전 번호의 결과를 최근 결과로 보여주지 않는다")
+    void hidesResultOfOldNumbers() {
+        MemberLottoNumber number = stored(MEMBER, null);
+        MemberLottoResult result = new MemberLottoResult(number, TestDraws.draw1256(), null);
+        given(resultService.findLatest(any())).willReturn(Map.of(number.getId(), result));
+
+        assertThat(service.get(MEMBER, 1).latestResult().drawNo()).isEqualTo(1256);
+        assertThat(service.update(MEMBER, 1, weekly(List.of(1, 2, 3, 4, 5, 6), null)).latestResult()).isNull();
+    }
+
+    @Test
     @DisplayName("다른 회원의 번호는 보거나 고치거나 지울 수 없다")
     void rejectsOthersNumber() {
         MemberLottoNumber number = stored(OTHER, 1257);
@@ -136,6 +172,7 @@ class MemberLottoNumberServiceTest {
         assertError(() -> service.get(MEMBER, 1), ErrorCode.LOTTO_NUMBER_ACCESS_DENIED);
         assertError(() -> service.update(MEMBER, 1, weekly(NUMBERS, null)), ErrorCode.LOTTO_NUMBER_ACCESS_DENIED);
         assertError(() -> service.delete(MEMBER, 1), ErrorCode.LOTTO_NUMBER_ACCESS_DENIED);
+        assertError(() -> service.getResults(MEMBER, 1, 0, 10), ErrorCode.LOTTO_NUMBER_ACCESS_DENIED);
         assertThat(number.getDeletedAt()).isNull();
         assertThat(number.isRepeatWeekly()).isFalse();
     }
@@ -152,7 +189,7 @@ class MemberLottoNumberServiceTest {
     }
 
     private MemberLottoNumber stored(UUID memberId, Integer targetDrawNo) {
-        MemberLottoNumber number = new MemberLottoNumber(memberId, "번호", NUMBERS, targetDrawNo, null);
+        MemberLottoNumber number = new MemberLottoNumber(memberId, "번호", NUMBERS, targetDrawNo, null, 1250);
         ReflectionTestUtils.setField(number, "id", 1L);
         given(repository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(number));
         return number;

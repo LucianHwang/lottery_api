@@ -2,6 +2,7 @@ package com.lottomate.lottonumber;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -61,6 +62,10 @@ public class MemberLottoNumber {
     @Column(nullable = false)
     private boolean repeatWeekly;
 
+    /** 이 회차부터 확인한다. 저장하거나 번호, 회차를 고친 다음 첫 추첨이다. */
+    @Column(nullable = false)
+    private int checkFromDrawNo;
+
     @Column(length = 500)
     private String memo;
 
@@ -78,17 +83,27 @@ public class MemberLottoNumber {
     protected MemberLottoNumber() {
     }
 
-    public MemberLottoNumber(UUID memberId, String title, List<Integer> numbers, Integer targetDrawNo, String memo) {
+    public MemberLottoNumber(UUID memberId, String title, List<Integer> numbers, Integer targetDrawNo, String memo,
+            int nextDrawNo) {
         this.memberId = memberId;
-        change(title, numbers, targetDrawNo, memo);
+        this.checkFromDrawNo = nextDrawNo;
+        change(title, numbers, targetDrawNo, memo, nextDrawNo);
     }
 
-    /** @param targetDrawNo 확인할 회차. {@code null}이면 매주 확인한다. */
-    public void change(String title, List<Integer> numbers, Integer targetDrawNo, String memo) {
+    /**
+     * 번호나 회차를 바꾸면 다음 추첨부터 확인한다. 이미 추첨한 회차의 결과가 바꾼 번호로 계산되지 않게 하기 위해서다.
+     *
+     * @param targetDrawNo 확인할 회차. {@code null}이면 매주 확인한다.
+     * @param nextDrawNo 아직 추첨하지 않은 가장 가까운 회차
+     */
+    public void change(String title, List<Integer> numbers, Integer targetDrawNo, String memo, int nextDrawNo) {
         if (numbers.size() != 6) {
             throw new IllegalArgumentException("번호는 6개여야 합니다: " + numbers);
         }
         List<Integer> sorted = numbers.stream().sorted().toList();
+        if (!sorted.equals(getNumbers()) || !Objects.equals(targetDrawNo, this.targetDrawNo)) {
+            this.checkFromDrawNo = nextDrawNo;
+        }
         this.title = title;
         this.number1 = sorted.get(0);
         this.number2 = sorted.get(1);
@@ -127,6 +142,10 @@ public class MemberLottoNumber {
 
     public boolean isRepeatWeekly() {
         return repeatWeekly;
+    }
+
+    public int getCheckFromDrawNo() {
+        return checkFromDrawNo;
     }
 
     public String getMemo() {

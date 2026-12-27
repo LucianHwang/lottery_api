@@ -2,6 +2,7 @@ package com.lottomate.draw;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -73,6 +74,11 @@ public class DrawService {
         return lottoDrawRepository
                 .findByDrawNoBetweenAndDrawStatus(fromDrawNo, toDrawNo, DrawStatus.PRIZE_CONFIRMED).stream()
                 .collect(Collectors.toMap(LottoDraw::getDrawNo, LottoDraw::getWinnerCounts));
+    }
+
+    /** 추첨 결과가 저장된 회차를 번호로 찾는다. 없는 회차는 빠진다. */
+    public List<LottoDraw> findAll(Collection<Integer> drawNos) {
+        return lottoDrawRepository.findByDrawNoInAndDrawStatus(drawNos, DrawStatus.PRIZE_CONFIRMED);
     }
 
     /** 저장된 가장 최근 회차 번호 */

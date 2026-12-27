@@ -16,7 +16,7 @@
 | 마이그레이션 | Flyway. `ddl-auto`는 `validate` | |
 | 인증 | Supabase Auth로 로그인, Spring Boot에서 JWT 검증 | |
 | 회원 ID | `members.id`는 토큰의 `sub`(UUID). `auth.users`에 외래키 없음 | |
-| 권한 확인 | Spring Boot에서 함. Supabase Data API는 쓰지 않고 꺼 둠 | 켜져 있으면 브라우저에 공개되는 키만으로 테이블이 읽힐 수 있음 |
+| 권한 확인 | Spring Boot에서 함. Supabase Data API는 쓰지 않고 꺼 둠. 공개 키가 쓰는 역할(`anon`, `authenticated`)의 테이블 권한도 없앰 | 켜져 있으면 브라우저에 공개되는 키만으로 테이블을 읽고 고칠 수 있음. 실수로 켜도 막히게 두 겹으로 둠 |
 | 회원 이름 | `members`로 통일. API는 `/members/me` | |
 | 배치 | backend의 `batch` 패키지. `@Scheduled`와 `batch_job_history` 사용 | 규모가 작아 Spring Batch나 별도 프로젝트의 이점이 적음 |
 | 배치 구조 | 스케줄러는 서비스를 호출만 하고 로직은 서비스에 둠 | 나중에 별도 프로젝트로 옮기기 쉬움 |

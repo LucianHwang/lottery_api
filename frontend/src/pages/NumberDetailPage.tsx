@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useDeleteMyNumber, useMyNumber } from '../features/numbers/api.ts'
 import { drawLabel } from '../features/numbers/drawLabel.ts'
 import { NumberLoading } from '../features/numbers/NumberLoading.tsx'
+import { NumberResults } from '../features/results/NumberResults.tsx'
 import { hasCode } from '../shared/api/client.ts'
 import { formatTimestampDate } from '../shared/lib/format.ts'
 import { BackLink } from '../shared/ui/BackLink.tsx'
@@ -63,6 +64,7 @@ export function NumberDetailPage() {
         {memo && <Item label="메모">{memo}</Item>}
         <Item label="저장한 날">{formatTimestampDate(createdAt)}</Item>
       </dl>
+      <NumberResults lottoNumberId={id} numbers={numbers} />
       <Dialog
         open={asking}
         onClose={() => setAsking(false)}

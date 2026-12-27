@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { ApiError, apiGet, authedRequest } from '../../shared/api/client.ts'
 import type { components } from '../../shared/api/schema'
 import { useSession } from '../../shared/auth/session.ts'
+import { resultsKey } from '../results/api.ts'
 
 export type MyNumber = components['schemas']['LottoNumberResponse']
 export type MyNumberInput = components['schemas']['LottoNumberRequest']
@@ -69,6 +70,7 @@ export function useSaveMyNumber(id?: number) {
       queryClient.setQueryData(detailKey(userId, saved.id), saved)
       // 기다리지 않는다. 목록 화면은 이전 목록을 먼저 보여주고 새 목록이 오면 바꾼다.
       void queryClient.invalidateQueries({ queryKey: listKey(userId) })
+      void queryClient.invalidateQueries({ queryKey: resultsKey(userId) })
     },
   })
 }
@@ -79,6 +81,11 @@ export function useDeleteMyNumber(id: number) {
   return useMutation({
     mutationFn: () => authedRequest<null>(`/my/lotto-numbers/${id}`, { method: 'DELETE' }),
     // 목록을 새로 받은 다음 끝내서, 지운 번호가 목록에 잠깐 남아 보이지 않게 한다.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: listKey(userId), refetchType: 'all' }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: listKey(userId), refetchType: 'all' }),
+        queryClient.invalidateQueries({ queryKey: [...resultsKey(userId), 'draws'], refetchType: 'all' }),
+        queryClient.invalidateQueries({ queryKey: [...resultsKey(userId), 'draw'] }),
+      ]),
   })
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { Toast } from './Toast.tsx'
 
 const iconProps = {
@@ -15,9 +15,11 @@ const iconProps = {
 } as const
 
 // 지도 탭은 지도 화면을 만들 때 맨 앞에 추가한다.
-const TABS: { to: string; label: string; icon: ReactNode }[] = [
+// section은 이 주소로 시작하는 화면에서 탭을 선택된 모양으로 보여준다는 뜻이다.
+const TABS: { to: string; section: string; label: string; icon: ReactNode }[] = [
   {
     to: '/draws',
+    section: '/draws',
     label: '회차',
     icon: (
       <svg {...iconProps}>
@@ -29,6 +31,7 @@ const TABS: { to: string; label: string; icon: ReactNode }[] = [
   },
   {
     to: '/my/numbers',
+    section: '/my/',
     label: '내 번호',
     icon: (
       <svg {...iconProps}>
@@ -39,6 +42,7 @@ const TABS: { to: string; label: string; icon: ReactNode }[] = [
   },
   {
     to: '/settings',
+    section: '/settings',
     label: '설정',
     icon: (
       <svg {...iconProps}>
@@ -51,6 +55,7 @@ const TABS: { to: string; label: string; icon: ReactNode }[] = [
 
 /** 모든 화면의 바깥 틀. 넓은 화면에서는 휴대폰 폭으로 가운데에 보여준다. */
 export function AppLayout() {
+  const { pathname } = useLocation()
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-white">
       <main className="flex flex-1 flex-col">
@@ -62,18 +67,17 @@ export function AppLayout() {
         className="sticky bottom-0 grid grid-cols-3 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]"
       >
         {TABS.map((tab) => (
-          <NavLink
+          <Link
             key={tab.to}
             to={tab.to}
-            className={({ isActive }) =>
-              `flex h-[58px] flex-col items-center justify-center gap-0.5 text-[13px] ${
-                isActive ? 'font-bold text-brand' : 'font-medium text-sub'
-              }`
-            }
+            aria-current={pathname === tab.to ? 'page' : undefined}
+            className={`flex h-[58px] flex-col items-center justify-center gap-0.5 text-[13px] ${
+              pathname.startsWith(tab.section) ? 'font-bold text-brand' : 'font-medium text-sub'
+            }`}
           >
             {tab.icon}
             {tab.label}
-          </NavLink>
+          </Link>
         ))}
       </nav>
     </div>

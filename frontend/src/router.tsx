@@ -1,9 +1,9 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireMember } from './features/member/RequireMember.tsx'
-import { ComingSoonPage } from './pages/ComingSoonPage.tsx'
 import { DrawsPage } from './pages/DrawsPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { MyNumbersPage } from './pages/MyNumbersPage.tsx'
+import { MyResultsPage } from './pages/MyResultsPage.tsx'
 import { NumberDetailPage } from './pages/NumberDetailPage.tsx'
 import { NumberEditPage } from './pages/NumberEditPage.tsx'
 import { NumberNewPage } from './pages/NumberNewPage.tsx'
@@ -27,7 +27,7 @@ export const router = createBrowserRouter([
             element: <RequireMember />,
             children: [
               { path: '/my/numbers', element: <MyNumbersPage /> },
-              { path: '/my/results', element: <ComingSoonPage name="내 당첨 결과" /> },
+              { path: '/my/results', element: <MyResultsPage /> },
               { path: '/settings', element: <SettingsPage /> },
             ],
           },

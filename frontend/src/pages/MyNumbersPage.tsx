@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import { isFull, useMyNumbers, type MyNumber } from '../features/numbers/api.ts'
 import { LimitDialog } from '../features/numbers/LimitDialog.tsx'
 import { drawLabel } from '../features/numbers/drawLabel.ts'
+import { useResultDraws } from '../features/results/api.ts'
+import { resultLabel, summaryLabel } from '../features/results/resultLabel.ts'
 import { formatMonthDay } from '../shared/lib/format.ts'
 import { ChevronIcon } from '../shared/ui/ChevronIcon.tsx'
 import { LottoBalls } from '../shared/ui/LottoBalls.tsx'
@@ -25,7 +27,10 @@ export function MyNumbersPage() {
         )}
       </header>
       {numbers ? (
-        <NumberList numbers={numbers} />
+        <>
+          <LatestResultLink />
+          <NumberList numbers={numbers} />
+        </>
       ) : isError ? (
         <Message title="번호를 불러오지 못했어요" description="인터넷 연결을 확인하고 다시 시도해 주세요.">
           <OutlineButton onClick={() => refetch()}>다시 시도</OutlineButton>
@@ -92,12 +97,44 @@ function NumberRows({ numbers }: { numbers: MyNumber[] }) {
                 <span className="block text-[15px] text-sub">{whenLabel(number)}</span>
               </span>
               <LottoBalls numbers={number.numbers} size="small" />
+              <LatestResult number={number} />
             </span>
             <ChevronIcon className="-rotate-90" />
           </Link>
         </li>
       ))}
     </ul>
+  )
+}
+
+/** 가장 최근 결과 한 줄. 아직 확인한 회차가 없으면 비워 둔다. */
+function LatestResult({ number: { latestResult, targetDrawNo } }: { number: MyNumber }) {
+  if (!latestResult) return null
+  // 한 회차만 확인한 번호는 위에 회차가 적혀 있어 되풀이하지 않는다.
+  const drawText = latestResult.drawNo === targetDrawNo ? '' : `${latestResult.drawNo}회 `
+  return (
+    <span className={`text-[15px] ${latestResult.rank ? 'font-bold text-brand' : 'text-sub'}`}>
+      {drawText}
+      {resultLabel(latestResult)}
+    </span>
+  )
+}
+
+/** 최근 회차의 결과를 모아 보는 화면으로 가는 링크. 결과가 없거나 받지 못하면 번호 목록만 보여준다. */
+function LatestResultLink() {
+  const latest = useResultDraws().data?.[0]
+  if (!latest) return null
+  return (
+    <Link
+      to="/my/results"
+      className="mx-5 mt-1 mb-2 flex items-center justify-between gap-3 rounded-xl bg-brand-tint px-4 py-3.5"
+    >
+      <span>
+        <span className="block font-semibold">{latest.drawNo}회 당첨 결과</span>
+        <span className="block text-[15px] text-sub">{summaryLabel(latest)}</span>
+      </span>
+      <ChevronIcon className="-rotate-90" />
+    </Link>
   )
 }
 

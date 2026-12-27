@@ -84,6 +84,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my/lotto-results/draws": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 내 결과가 있는 회차
+         * @description 회차별로 확인한 번호와 당첨된 번호의 수를 최신 회차부터 돌려준다.
+         */
+        get: operations["getDraws"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/lotto-numbers/{lottoNumberId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 번호 하나의 회차별 결과
+         * @description 최신 회차부터 돌려준다.
+         */
+        get: operations["getByNumber"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/members/me": {
         parameters: {
             query?: never;
@@ -112,7 +152,27 @@ export interface paths {
          * 회차 목록
          * @description 추첨이 끝난 회차를 최신 회차부터 돌려준다.
          */
-        get: operations["getDraws"];
+        get: operations["getDraws_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/draws/{drawNo}/my-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 한 회차의 내 당첨 결과
+         * @description 높은 등수부터 돌려준다.
+         */
+        get: operations["getByDraw"];
         put?: never;
         post?: never;
         delete?: never;
@@ -178,6 +238,17 @@ export interface components {
             data: components["schemas"]["LottoNumberResponse"];
             message?: string;
         };
+        LatestResultResponse: {
+            /** Format: int32 */
+            drawNo: number;
+            /**
+             * Format: int32
+             * @description 1~5등. 낙첨이면 없음
+             */
+            rank?: number;
+            /** Format: int64 */
+            prizeAmount: number;
+        };
         LottoNumberResponse: {
             /** Format: int64 */
             id: number;
@@ -197,6 +268,8 @@ export interface components {
             /** @description 추첨이 끝난 회차의 번호인지 */
             drawn: boolean;
             memo?: string;
+            /** @description 지금 번호의 가장 최근 결과. 아직 확인한 회차가 없거나 그 뒤에 번호를 고쳤으면 없음 */
+            latestResult?: components["schemas"]["LatestResultResponse"];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -251,6 +324,27 @@ export interface components {
             /** Format: int32 */
             count: number;
         };
+        ApiResponseListResultDrawResponse: {
+            success: boolean;
+            data: components["schemas"]["ResultDrawResponse"][];
+            message?: string;
+        };
+        ResultDrawResponse: {
+            /** Format: int32 */
+            drawNo: number;
+            /** Format: date */
+            drawDate: string;
+            /**
+             * Format: int64
+             * @description 확인한 번호 수
+             */
+            checkedCount: number;
+            /**
+             * Format: int64
+             * @description 당첨된 번호 수
+             */
+            wonCount: number;
+        };
         ApiResponsePageResponseLottoNumberResponse: {
             success: boolean;
             data: components["schemas"]["PageResponseLottoNumberResponse"];
@@ -258,6 +352,49 @@ export interface components {
         };
         PageResponseLottoNumberResponse: {
             content: components["schemas"]["LottoNumberResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            hasNext: boolean;
+        };
+        ApiResponsePageResponseLottoResultResponse: {
+            success: boolean;
+            data: components["schemas"]["PageResponseLottoResultResponse"];
+            message?: string;
+        };
+        LottoResultResponse: {
+            /** Format: int32 */
+            drawNo: number;
+            /** Format: date */
+            drawDate: string;
+            /** @description 계산할 때의 번호. 지금 번호와 다를 수 있다. */
+            numbers: number[];
+            /** @description 맞은 당첨번호. 2등이면 보너스 번호도 들어 있다. */
+            matchedNumbers: number[];
+            /**
+             * Format: int32
+             * @description 맞은 개수. 보너스 번호는 세지 않는다.
+             */
+            matchedCount: number;
+            bonusMatched: boolean;
+            /**
+             * Format: int32
+             * @description 1~5등. 낙첨이면 없음
+             */
+            rank?: number;
+            /**
+             * Format: int64
+             * @description 세금을 떼기 전 당첨금
+             */
+            prizeAmount: number;
+        };
+        PageResponseLottoResultResponse: {
+            content: components["schemas"]["LottoResultResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -319,6 +456,27 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
             hasNext: boolean;
+        };
+        ApiResponseMyDrawResultsResponse: {
+            success: boolean;
+            data: components["schemas"]["MyDrawResultsResponse"];
+            message?: string;
+        };
+        MyDrawResultItem: {
+            /** Format: int64 */
+            lottoNumberId: number;
+            title: string;
+            result: components["schemas"]["LottoResultResponse"];
+        };
+        MyDrawResultsResponse: {
+            /** Format: int32 */
+            drawNo: number;
+            /** Format: date */
+            drawDate: string;
+            numbers: number[];
+            /** Format: int32 */
+            bonusNumber: number;
+            results: components["schemas"]["MyDrawResultItem"][];
         };
         ApiResponseListUpcomingDrawResponse: {
             success: boolean;
@@ -513,6 +671,51 @@ export interface operations {
             };
         };
     };
+    getDraws: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListResultDrawResponse"];
+                };
+            };
+        };
+    };
+    getByNumber: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                lottoNumberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseLottoResultResponse"];
+                };
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -533,7 +736,7 @@ export interface operations {
             };
         };
     };
-    getDraws: {
+    getDraws_1: {
         parameters: {
             query?: {
                 page?: number;
@@ -552,6 +755,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePageResponseDrawResponse"];
+                };
+            };
+        };
+    };
+    getByDraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                drawNo: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMyDrawResultsResponse"];
                 };
             };
         };

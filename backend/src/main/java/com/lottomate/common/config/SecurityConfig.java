@@ -9,16 +9,18 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import com.lottomate.common.error.UnauthorizedEntryPoint;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 @EnableConfigurationProperties(CorsProperties.class)
@@ -28,7 +30,8 @@ public class SecurityConfig {
     private static final List<String> CAPACITOR_ORIGINS = List.of("capacitor://localhost", "https://localhost");
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JsonMapper jsonMapper) throws Exception {
+        UnauthorizedEntryPoint unauthorized = new UnauthorizedEntryPoint(jsonMapper);
         return http
                 .cors(Customizer.withDefaults())
                 // 쿠키가 아니라 Authorization 헤더로 인증하므로 CSRF 토큰이 필요 없다.
@@ -44,7 +47,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/draws", "/api/v1/draws/latest").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/stores/winning").permitAll()
                         .anyRequest().authenticated())
-                .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                // 토큰이 없을 때는 exceptionHandling, 토큰이 잘못됐을 때는 oauth2ResourceServer의 설정을 쓴다.
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorized))
+                .oauth2ResourceServer(server -> server
+                        .jwt(Customizer.withDefaults())
+                        .authenticationEntryPoint(unauthorized))
                 .build();
     }
 

@@ -6,6 +6,9 @@ spring:
     password: lottomate
 
 app:
+  supabase:
+    # Supabase 프로젝트 주소. 공개되는 값이라 비밀값이 아니다. frontend/.env.development와 같은 값을 쓴다.
+    url: https://bsiywmsdyejxtgvazsrx.supabase.co
   cors:
     web-origins:
       - http://localhost:5173

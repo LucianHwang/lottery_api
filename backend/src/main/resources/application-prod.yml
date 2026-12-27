@@ -7,6 +7,8 @@ spring:
     password: ${DB_PASSWORD}
 
 app:
+  supabase:
+    url: ${SUPABASE_URL}
   cors:
     web-origins: ${WEB_ORIGINS}
 

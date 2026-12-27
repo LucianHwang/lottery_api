@@ -3,6 +3,7 @@ package com.lottomate.common.config;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.DisplayName;
@@ -56,6 +57,16 @@ class SecurityConfigTest {
     @DisplayName("토큰 없이 보호된 API를 호출하면 401을 반환한다")
     void requiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/my/lotto-numbers"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.error.code").value("AUTH_INVALID_TOKEN"));
+    }
+
+    @Test
+    @DisplayName("형식이 잘못된 토큰도 같은 형식의 401을 반환한다")
+    void rejectsMalformedToken() throws Exception {
+        mockMvc.perform(get("/api/v1/my/lotto-numbers").header(HttpHeaders.AUTHORIZATION, "Bearer abc"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error.code").value("AUTH_INVALID_TOKEN"));
     }
 }

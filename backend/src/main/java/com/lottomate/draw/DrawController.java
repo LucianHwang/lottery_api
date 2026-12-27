@@ -1,5 +1,7 @@
 package com.lottomate.draw;
 
+import java.util.List;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.lottomate.common.api.ApiResponse;
 import com.lottomate.common.api.PageResponse;
 import com.lottomate.draw.dto.DrawResponse;
+import com.lottomate.draw.dto.UpcomingDrawResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,6 +32,12 @@ public class DrawController {
     @GetMapping("/latest")
     public ApiResponse<DrawResponse> getLatest() {
         return ApiResponse.ok(drawService.getLatest());
+    }
+
+    @Operation(summary = "앞으로 추첨할 회차", description = "번호를 저장할 때 고를 수 있는 회차를 가까운 순서로 돌려준다.")
+    @GetMapping("/upcoming")
+    public ApiResponse<List<UpcomingDrawResponse>> getUpcoming() {
+        return ApiResponse.ok(drawService.getUpcoming());
     }
 
     @Operation(summary = "회차 목록", description = "추첨이 끝난 회차를 최신 회차부터 돌려준다.")

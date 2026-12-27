@@ -44,7 +44,8 @@ public class SecurityConfig {
                         // API 문서는 운영에서 springdoc 설정으로 끈다.
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // 회차 조회는 로그인 없이 볼 수 있다. 회차별 내 결과 등 하위 주소는 로그인이 필요하다.
-                        .requestMatchers(HttpMethod.GET, "/api/v1/draws", "/api/v1/draws/latest").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/draws", "/api/v1/draws/latest",
+                                "/api/v1/draws/upcoming").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/stores/winning").permitAll()
                         .anyRequest().authenticated())
                 // 토큰이 없을 때는 exceptionHandling, 토큰이 잘못됐을 때는 oauth2ResourceServer의 설정을 쓴다.

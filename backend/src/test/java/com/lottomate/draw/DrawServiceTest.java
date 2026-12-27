@@ -6,7 +6,10 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 
@@ -16,6 +19,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageImpl;
 
 import com.lottomate.draw.dto.DrawResponse;
+import com.lottomate.draw.dto.UpcomingDrawResponse;
 import com.lottomate.draw.external.FetchedDraw;
 import com.lottomate.store.WinningStoreService;
 
@@ -23,7 +27,8 @@ class DrawServiceTest {
 
     private final LottoDrawRepository repository = mock(LottoDrawRepository.class);
     private final WinningStoreService winningStoreService = mock(WinningStoreService.class);
-    private final DrawService service = new DrawService(repository, winningStoreService);
+    private final DrawService service = new DrawService(repository, winningStoreService,
+            Clock.fixed(Instant.parse("2026-12-28T03:00:00Z"), ZoneId.of("Asia/Seoul")));
 
     @Test
     @DisplayName("이미 저장된 회차는 갱신하고 없는 회차는 새로 만든다")
@@ -51,6 +56,14 @@ class DrawServiceTest {
 
         assertThat(service.getDraws(0, 2).content()).extracting(DrawResponse::hasWinningStores)
                 .containsExactly(true, false);
+    }
+
+    @Test
+    @DisplayName("앞으로 추첨할 5개 회차를 추첨일과 함께 돌려준다")
+    void listsUpcomingDraws() {
+        assertThat(service.getUpcoming()).extracting(UpcomingDrawResponse::drawNo)
+                .containsExactly(1257, 1258, 1259, 1260, 1261);
+        assertThat(service.getUpcoming().get(0).drawDate()).isEqualTo(LocalDate.of(2027, 1, 2));
     }
 
     private static LottoDraw draw(int drawNo) {

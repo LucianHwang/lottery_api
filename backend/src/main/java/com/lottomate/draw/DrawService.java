@@ -1,11 +1,14 @@
 package com.lottomate.draw;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -16,6 +19,7 @@ import com.lottomate.common.api.PageResponse;
 import com.lottomate.common.error.BusinessException;
 import com.lottomate.common.error.ErrorCode;
 import com.lottomate.draw.dto.DrawResponse;
+import com.lottomate.draw.dto.UpcomingDrawResponse;
 import com.lottomate.draw.external.FetchedDraw;
 import com.lottomate.store.WinningStoreService;
 
@@ -23,12 +27,17 @@ import com.lottomate.store.WinningStoreService;
 @Transactional(readOnly = true)
 public class DrawService {
 
+    /** 번호를 저장할 때 고를 수 있는 앞으로의 회차 수 */
+    public static final int UPCOMING_DRAWS = 5;
+
     private final LottoDrawRepository lottoDrawRepository;
     private final WinningStoreService winningStoreService;
+    private final Clock clock;
 
-    public DrawService(LottoDrawRepository lottoDrawRepository, WinningStoreService winningStoreService) {
+    public DrawService(LottoDrawRepository lottoDrawRepository, WinningStoreService winningStoreService, Clock clock) {
         this.lottoDrawRepository = lottoDrawRepository;
         this.winningStoreService = winningStoreService;
+        this.clock = clock;
     }
 
     /** 추첨이 끝난 회차 중 가장 최근 회차 */
@@ -44,6 +53,14 @@ public class DrawService {
                 .findByDrawStatusOrderByDrawNoDesc(DrawStatus.PRIZE_CONFIRMED, PageRequest.of(page, size));
         Set<Integer> withStores = findDrawNosWithStores(draws.getContent());
         return PageResponse.from(draws.map(draw -> DrawResponse.from(draw, withStores.contains(draw.getDrawNo()))));
+    }
+
+    /** 아직 추첨하지 않은 회차. 가까운 회차부터 돌려준다. */
+    public List<UpcomingDrawResponse> getUpcoming() {
+        int nextDrawNo = DrawCalendar.nextDrawNo(LocalDateTime.now(clock));
+        return IntStream.range(nextDrawNo, nextDrawNo + UPCOMING_DRAWS)
+                .mapToObj(drawNo -> new UpcomingDrawResponse(drawNo, DrawCalendar.drawDateOf(drawNo)))
+                .toList();
     }
 
     /** 회차마다 묻지 않고 한 번에 조회한다. */

@@ -70,6 +70,7 @@ Authorization: Bearer {Supabase access token}
 |---|---|---|---|---|
 | GET | `/draws` | 회차 목록 **[변경]** | 불필요 | 1차 |
 | GET | `/draws/latest` | 최신 회차 당첨번호 | 불필요 | 1차 |
+| GET | `/draws/upcoming` | 앞으로 추첨할 회차 **[변경]** | 불필요 | 1차 |
 | GET | `/draws/{drawNo}` | 특정 회차 당첨번호 | 불필요 | 1차 |
 | GET | `/draws/{drawNo}/my-results` | 내 특정 회차 당첨 결과 | 필요 | 1차 |
 | POST | `/draws/{drawNo}/check-my-numbers` | 내 저장 번호 즉시 확인 | 필요 | 1차 |
@@ -149,6 +150,17 @@ Authorization: Bearer {Supabase access token}
 **[변경]** `prizes`와 `winnerCounts`는 1~3등만 돌려준다. `winnerCounts`는 등수별 당첨자 수다. `expiredDate`는 회차 결과 API에 없어 `null`일 수 있다.
 
 **[변경]** `hasWinningStores`는 저장된 당첨점이 있는지를 뜻한다. 화면은 이 값이 `true`일 때만 당첨점 탭을 보여준다.
+
+### GET /draws/upcoming
+
+**[변경]** 번호를 저장할 때 고를 수 있는 회차를 보여주려고 추가했다. 아직 추첨하지 않은 5개 회차를 가까운 순서로 돌려준다. 토요일 20시 35분이 지나면 다음 회차로 넘어간다.
+
+```json
+[
+  { "drawNo": 1257, "drawDate": "2027-01-02" },
+  { "drawNo": 1258, "drawDate": "2027-01-09" }
+]
+```
 
 ### GET /draws
 
@@ -365,6 +377,10 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 
 화면의 "회차별 결과 목록"에 필요한 데이터도 원문 응답에는 없다. **[제안 P12]**
 
+**[변경]** 저장한 번호 하나는 목록과 상세에서 같은 형식으로 돌려준다. 위 필드에 추첨일 `targetDrawDate`와 추첨이 끝났는지를 나타내는 `drawn`을 더했다. `latestResult`는 당첨 결과를 만들 때 추가한다.
+
+**[변경]** 목록은 매주 확인하는 번호, 추첨이 가까운 번호, 추첨이 끝난 번호 순서다. `size`는 최대 100이다. `includeDeleted`는 쓰는 화면이 없어 만들지 않았다.
+
 ### POST /my/lotto-numbers
 
 ```json
@@ -381,17 +397,19 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 |---|---|
 | title | 필수, 1~100자 |
 | numbers | 필수, 정확히 6개, 1~45 정수, 중복 불가 |
-| targetDrawNo | 선택 **[제안 P5]** |
+| targetDrawNo | `repeatWeekly`가 false면 필수이고 `/draws/upcoming`에 있는 회차여야 한다. true면 무시하고 비워 둔다 **[변경]** |
 | repeatWeekly | 필수 |
 | memo | 최대 500자 |
 
 **[변경]** 번호별 알림 여부(`notificationEnabled`)는 푸시를 도입할 때 추가한다.
 
+**[변경]** 매주 확인하는 번호와 아직 추첨하지 않은 회차의 번호를 합쳐 100개까지 저장할 수 있다. 넘으면 `LOTTO_NUMBER_LIMIT_EXCEEDED`를 반환한다.
+
 서버는 번호를 오름차순으로 정렬해 저장하고, 저장된 번호 세트를 반환한다.
 
 ### PATCH /my/lotto-numbers/{lottoNumberId}
 
-요청 본문과 규칙은 저장과 같다. 수정된 번호 세트를 반환한다.
+요청 본문과 규칙은 저장과 같다. 수정된 번호 세트를 반환한다. 추첨이 끝난 번호도 `targetDrawNo`를 그대로 보내면 고칠 수 있다. **[변경]**
 
 ### DELETE /my/lotto-numbers/{lottoNumberId}
 
@@ -449,7 +467,9 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 | LOTTO_NUMBER_NOT_FOUND | 저장 번호 없음 |
 | LOTTO_NUMBER_INVALID_COUNT | 번호 개수 오류 |
 | LOTTO_NUMBER_DUPLICATED | 번호 중복 |
+| LOTTO_NUMBER_LIMIT_EXCEEDED | 저장할 수 있는 개수를 넘음 **[변경]** |
 | LOTTO_NUMBER_OUT_OF_RANGE | 번호 범위 오류 |
+| LOTTO_NUMBER_DRAW_NOT_SELECTABLE | 고를 수 없는 회차 **[변경]** |
 | LOTTO_NUMBER_ACCESS_DENIED | 다른 사용자의 번호 접근 |
 | DRAW_NOT_FOUND | 회차 정보 없음 |
 | DRAW_NOT_CONFIRMED | 추첨 전 회차. 즉시 확인(`check-my-numbers`)에서만 사용 **[변경]** |

@@ -90,7 +90,7 @@ CREATE TABLE members (
 | member_id | UUID | Y | 회원 ID |
 | title | VARCHAR(100) | Y | 번호 세트 이름 |
 | number_1 ~ number_6 | SMALLINT | Y | 번호. 오름차순 |
-| target_draw_no | INTEGER | N | 대상 회차 **[제안 P5]** |
+| target_draw_no | INTEGER | N | 대상 회차. `repeat_weekly`가 false면 필수 **[변경]** |
 | repeat_weekly | BOOLEAN | Y | 매주 반복 확인 여부 |
 | memo | VARCHAR(500) | N | 메모 |
 | created_at | TIMESTAMPTZ | Y | 생성 시각 |
@@ -136,7 +136,10 @@ CREATE TABLE member_lotto_numbers (
             AND number_3 < number_4
             AND number_4 < number_5
             AND number_5 < number_6
-        )
+        ),
+
+    CONSTRAINT chk_member_lotto_numbers_target
+        CHECK (repeat_weekly = (target_draw_no IS NULL))
 );
 
 CREATE INDEX idx_member_lotto_numbers_member_id

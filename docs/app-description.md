@@ -95,7 +95,7 @@ LottoMate는 단순한 로또 번호 조회 서비스가 아니라, 사용자의
 * 서버는 번호를 오름차순으로 정렬해 저장한다.
 * 여러 개의 번호 세트 저장 가능
 * `repeatWeekly = true`이면 매주 최신 회차 확인 대상이 된다.
-* `repeatWeekly = false`이고 `targetDrawNo`가 있으면 해당 회차 확인 대상이 된다. **[제안 P5]**
+* `repeatWeekly = false`이고 `targetDrawNo`가 있으면 해당 회차 확인 대상이 된다. 둘 중 하나는 꼭 정한다. **[변경]**
 
 ### 3.3 최신 회차 당첨번호 확인
 

@@ -9,7 +9,7 @@
 - `frontend/`: React + Vite + TypeScript. 정적 빌드(SPA)이며 SSR을 쓰지 않는다.
 - `backend/`: Java 17, Spring Boot, Spring Security, JPA, Flyway, Gradle
 - `docs/`: 설계 문서. `docs/archive/`는 예전 문서 보관용이라 수정하지 않는다.
-- `docker-compose.yml`: 로컬 PostgreSQL 17. 운영은 Supabase를 쓴다.
+- `docker-compose.yml`: 시험용 로컬 PostgreSQL 17. 개발과 운영 DB는 Supabase를 쓴다. `backend/.env`가 있으면 Supabase, 없으면 Docker DB에 접속한다. 새 Flyway 파일은 Docker DB에서 먼저 확인한다.
 
 ## 작업 전에 읽을 문서
 
@@ -24,7 +24,7 @@
 
 | 할 일 | 위치 | 명령 |
 |---|---|---|
-| 로컬 DB 실행 | 루트 | `docker compose up -d --wait` |
+| 시험용 로컬 DB 실행 | 루트 | `docker compose up -d --wait` |
 | 백엔드 실행 | `backend/` | `./gradlew bootRun` |
 | 백엔드 빌드와 테스트 | `backend/` | `./gradlew build` |
 | 프론트엔드 실행 | `frontend/` | `npm run dev` |

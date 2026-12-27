@@ -11,11 +11,12 @@
 | 프론트 라이브러리 | React Router, TanStack Query, Tailwind로 시작 | Zustand, React Hook Form, Zod는 필요해지면 추가 |
 | 프론트 폴더 구조 | `pages`, `features`, `shared` | 원문의 4계층(FSD)보다 단순하게 시작 |
 | 백엔드 | Java 17, Spring Boot, Spring Security, JPA, Gradle | 처음에는 Java 21로 정했으나, 개발 PC에 설치된 17로 낮춤 |
-| 데이터베이스 | PostgreSQL 17. 개발은 Docker, 운영은 Supabase | |
+| 데이터베이스 | PostgreSQL 17. 개발과 운영 모두 Supabase를 쓰고, 공개할 때 운영용 프로젝트를 따로 만듦. Docker DB는 시험용 | 처음에는 개발을 Docker로 정했으나, 여러 PC에서 같은 데이터를 보려고 바꿈 |
+| 새 테이블 시험 | 새 Flyway 파일은 Docker DB에서 먼저 실행해 보고 Supabase에 적용 | Supabase DB는 여러 PC가 함께 쓰므로 잘못 적용하면 모두 영향을 받음 |
 | 마이그레이션 | Flyway. `ddl-auto`는 `validate` | |
 | 인증 | Supabase Auth로 로그인, Spring Boot에서 JWT 검증 | |
 | 회원 ID | `members.id`는 토큰의 `sub`(UUID). `auth.users`에 외래키 없음 | |
-| 권한 확인 | Spring Boot에서 함. Supabase Data API는 쓰지 않음 | |
+| 권한 확인 | Spring Boot에서 함. Supabase Data API는 쓰지 않고 꺼 둠 | 켜져 있으면 브라우저에 공개되는 키만으로 테이블이 읽힐 수 있음 |
 | 회원 이름 | `members`로 통일. API는 `/members/me` | |
 | 배치 | backend의 `batch` 패키지. `@Scheduled`와 `batch_job_history` 사용 | 규모가 작아 Spring Batch나 별도 프로젝트의 이점이 적음 |
 | 배치 구조 | 스케줄러는 서비스를 호출만 하고 로직은 서비스에 둠 | 나중에 별도 프로젝트로 옮기기 쉬움 |

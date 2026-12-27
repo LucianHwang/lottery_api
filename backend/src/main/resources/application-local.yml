@@ -1,9 +1,15 @@
-# 로컬 개발용. 접속 정보는 루트의 docker-compose.yml과 같다.
+# 로컬 개발용. backend/.env가 있으면 그 안의 DB를 쓰고, 없으면 루트의 docker-compose.yml로 띄운 DB를 쓴다.
 spring:
+  config:
+    # 비밀번호가 들어 있어 Git에 올리지 않는 파일. 저장소 루트에서 실행해도 찾을 수 있게 두 위치를 본다.
+    import: "optional:file:./.env[.properties],optional:file:./backend/.env[.properties]"
   datasource:
-    url: jdbc:postgresql://localhost:5432/lottomate
-    username: lottomate
-    password: lottomate
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/lottomate}
+    username: ${DB_USERNAME:lottomate}
+    password: ${DB_PASSWORD:lottomate}
+    hikari:
+      # Supabase Session pooler는 동시 연결 수가 적다. PC 두 대에서 함께 켜도 넘지 않게 줄인다.
+      maximum-pool-size: 5
 
 app:
   supabase:

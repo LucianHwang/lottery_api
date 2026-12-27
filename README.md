@@ -11,19 +11,19 @@
 | `frontend/` | React, Vite, TypeScript, Tailwind |
 | `backend/` | Java 17, Spring Boot, Spring Security, JPA, Flyway |
 | `docs/` | 설계 문서. 예전 문서는 `docs/archive/`에 있다 |
-| `docker-compose.yml` | 로컬 PostgreSQL 17 |
+| `docker-compose.yml` | 시험용 로컬 PostgreSQL 17 |
 
 ## 로컬에서 실행하기
 
-필요한 것: Java 17, Node.js 22.12 이상, Docker
+필요한 것: Java 17, Node.js 22.12 이상. 시험용 DB를 쓸 때만 Docker
 
-1. DB를 실행한다.
+1. `backend/.env.example`을 `backend/.env`로 복사하고 개발용 Supabase DB의 주소와 비밀번호를 넣는다. PC마다 한 번만 하면 된다. `.env`는 Git에 올라가지 않는다.
 
    ```bash
-   docker compose up -d --wait
+   cp backend/.env.example backend/.env
    ```
 
-2. 백엔드를 실행한다. 시작할 때 Flyway가 테이블을 만든다.
+2. 백엔드를 실행한다. 시작할 때 Flyway가 새 테이블을 만든다.
 
    ```bash
    cd backend && ./gradlew bootRun
@@ -41,14 +41,22 @@
 | http://localhost:8080/swagger-ui.html | API 문서 |
 | http://localhost:8080/actuator/health | 백엔드 상태 |
 
-DB는 `docker compose down`으로 멈춘다. 데이터는 남아 있으며, `-v`를 붙이면 데이터까지 지워진다.
+### 시험용 Docker DB
+
+개발용 Supabase DB는 여러 PC가 함께 쓴다. 테이블을 바꾸는 작업은 Docker DB에서 먼저 확인한다. `backend/.env`의 이름을 잠시 바꾸고 백엔드를 켜면 Docker DB에 접속한다.
+
+```bash
+docker compose up -d --wait
+```
+
+`docker compose down`으로 멈춘다. 데이터는 남아 있으며, `-v`를 붙이면 데이터까지 지워진다.
 
 ## 로그인 연결하기
 
 회차 화면은 그냥 볼 수 있지만, 가입과 로그인에는 Supabase 프로젝트가 필요하다.
 
 1. [Supabase](https://supabase.com)에서 프로젝트를 만든다.
-2. 로그인 설정(Sign In / Providers)에서 이메일 확인(Confirm email)을 끄고, Email 항목에서 비밀번호 최소 길이를 8로 바꾼다. 이메일 확인은 공개 배포 전에 다시 켠다.
+2. 로그인 설정(Sign In / Providers)에서 이메일 확인(Confirm email)을 끄고, Email 항목에서 비밀번호 최소 길이를 8로 바꾼다. 이메일 확인은 공개 배포 전에 다시 켠다. Data API는 꺼 둔다.
 3. 프로젝트 주소를 `frontend/.env.development`의 `VITE_SUPABASE_URL`과 `backend/src/main/resources/application-local.yml`의 `app.supabase.url`에 똑같이 넣는다.
 4. Publishable key를 `frontend/.env.development`의 `VITE_SUPABASE_PUBLISHABLE_KEY`에 넣는다.
 5. 백엔드와 프론트엔드를 다시 실행한다.
@@ -57,7 +65,7 @@ DB는 `docker compose down`으로 멈춘다. 데이터는 남아 있으며, `-v`
 
 ## 환경변수
 
-로컬에서는 위의 로그인 연결 말고는 설정할 것이 없다. 운영에서는 아래 값이 필요하다.
+로컬에서는 `backend/.env`와 위의 로그인 연결 말고는 설정할 것이 없다. 운영에서는 아래 값이 필요하다.
 
 | 위치 | 이름 | 설명 |
 |---|---|---|

@@ -261,15 +261,13 @@ Authorization: Bearer {Supabase access token}
 
 ### POST /members **[변경]**
 
-Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 정보가 아직 없는 상태에서 부르므로 유효한 토큰만 있으면 된다. 회원 ID와 이메일은 요청에서 받지 않고 토큰에서 읽는다. **[제안 P8, P11]**
+Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 정보가 아직 없는 상태에서 부르므로 유효한 토큰만 있으면 된다. 회원 ID는 요청에서 받지 않고 토큰에서 읽는다. 이메일은 저장하지 않는다.
 
 ```json
 {
   "nickname": "로또친구",
   "termsAgreed": true,
-  "privacyAgreed": true,
-  "locationAgreed": false,
-  "pushAgreed": false
+  "privacyAgreed": true
 }
 ```
 
@@ -278,8 +276,8 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 | nickname | 2~50자 |
 | termsAgreed | true 필수 |
 | privacyAgreed | true 필수 |
-| locationAgreed | boolean **[제안 P2]** |
-| pushAgreed | boolean **[제안 P2]** |
+
+위치 기반 서비스 동의와 푸시 알림 동의는 해당 기능을 만들 때 추가한다.
 
 이미 등록된 회원이면 `MEMBER_ALREADY_EXISTS`를 반환한다.
 
@@ -291,21 +289,19 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
   "email": "user@example.com",
   "nickname": "로또친구",
   "status": "ACTIVE",
-  "locationAgreed": false,
-  "pushAgreed": false,
   "createdAt": "2026-07-08T10:00:00+09:00"
 }
 ```
 
-Supabase 계정은 있지만 회원 정보가 없으면 `MEMBER_NOT_REGISTERED`를 반환한다. **[제안 P8]**
+**[변경]** `email`은 DB에 없고 토큰에서 읽어 돌려준다.
+
+**[변경]** Supabase 계정은 있지만 회원 정보가 없으면 `MEMBER_NOT_REGISTERED`를 반환한다. 화면은 이 코드를 받으면 "가입 마무리"로 보낸다.
 
 ### PATCH /members/me
 
 ```json
 {
-  "nickname": "행운친구",
-  "locationAgreed": true,
-  "pushAgreed": true
+  "nickname": "행운친구"
 }
 ```
 
@@ -315,7 +311,7 @@ Supabase 계정은 있지만 회원 정보가 없으면 `MEMBER_NOT_REGISTERED`�
 
 회원 상태를 `WITHDRAWN`으로 바꾸고 탈퇴 시각을 기록한다.
 
-**[변경]** 원문은 요청에 비밀번호를 받아 확인하지만, 비밀번호는 Supabase만 알고 있으므로 받지 않는다. **[제안 P9]**
+**[변경]** 원문은 요청에 비밀번호를 받아 확인하지만, 비밀번호는 Supabase만 알고 있으므로 받지 않는다. 화면에서 다시 로그인해 본인을 확인한 뒤 이 API를 부른다. 백엔드는 `members`를 탈퇴 처리하고 Supabase 계정을 삭제한다. 계정 삭제에 쓰는 관리자 키는 서버 환경변수로만 둔다.
 
 ---
 
@@ -339,7 +335,6 @@ Supabase 계정은 있지만 회원 정보가 없으면 `MEMBER_NOT_REGISTERED`�
   "targetDrawNo": null,
   "repeatWeekly": true,
   "memo": "고정 번호",
-  "notificationEnabled": true,
   "createdAt": "2026-07-08T10:00:00+09:00",
   "updatedAt": "2026-07-08T10:00:00+09:00"
 }
@@ -357,7 +352,6 @@ Supabase 계정은 있지만 회원 정보가 없으면 `MEMBER_NOT_REGISTERED`�
   "targetDrawNo": null,
   "repeatWeekly": true,
   "memo": "고정 번호",
-  "notificationEnabled": true,
   "latestResult": {
     "drawNo": 1212,
     "matchedCount": 6,
@@ -379,8 +373,7 @@ Supabase 계정은 있지만 회원 정보가 없으면 `MEMBER_NOT_REGISTERED`�
   "numbers": [5, 8, 25, 31, 41, 44],
   "targetDrawNo": 1212,
   "repeatWeekly": false,
-  "memo": "편의점에서 산 번호",
-  "notificationEnabled": true
+  "memo": "편의점에서 산 번호"
 }
 ```
 
@@ -391,7 +384,8 @@ Supabase 계정은 있지만 회원 정보가 없으면 `MEMBER_NOT_REGISTERED`�
 | targetDrawNo | 선택 **[제안 P5]** |
 | repeatWeekly | 필수 |
 | memo | 최대 500자 |
-| notificationEnabled | 필수 **[제안 P2]** |
+
+**[변경]** 번호별 알림 여부(`notificationEnabled`)는 푸시를 도입할 때 추가한다.
 
 서버는 번호를 오름차순으로 정렬해 저장하고, 저장된 번호 세트를 반환한다.
 
@@ -436,21 +430,22 @@ Supabase 계정은 있지만 회원 정보가 없으면 `MEMBER_NOT_REGISTERED`�
 |--:|---|---|
 | 400 | COMMON_INVALID_REQUEST | 잘못된 요청 |
 | 400 | COMMON_VALIDATION_ERROR | 입력값 검증 실패 |
-| 401 | AUTH_INVALID_TOKEN | 유효하지 않은 토큰 |
-| 401 | AUTH_EXPIRED_TOKEN | 만료된 토큰 |
+| 401 | AUTH_INVALID_TOKEN | 토큰이 없거나, 만료됐거나, 유효하지 않음 **[변경]** |
 | 403 | AUTH_FORBIDDEN | 권한 없음 |
+| 403 | AUTH_WITHDRAWN_USER | 탈퇴 회원 |
+| 403 | AUTH_SUSPENDED_USER | 정지 회원 |
+| 404 | MEMBER_NOT_REGISTERED | 회원 정보가 아직 없음 **[변경]** |
 | 404 | COMMON_NOT_FOUND | 리소스 없음 |
 | 409 | COMMON_CONFLICT | 중복 또는 충돌 |
+| 409 | MEMBER_ALREADY_EXISTS | 이미 등록된 회원 **[변경]** |
 | 500 | COMMON_INTERNAL_ERROR | 서버 오류 |
+
+**[변경]** 원문의 `AUTH_EXPIRED_TOKEN`은 `AUTH_INVALID_TOKEN`에 합쳤다. 토큰 갱신은 Supabase 라이브러리가 맡아서 화면이 둘을 구분할 필요가 없다.
 
 아래 코드는 원문에 HTTP 상태가 정해져 있지 않다. 구현할 때 정한다.
 
 | 코드 | 설명 |
 |---|---|
-| AUTH_WITHDRAWN_USER | 탈퇴 회원 |
-| AUTH_SUSPENDED_USER | 정지 회원 |
-| MEMBER_NOT_REGISTERED | 회원 정보가 아직 없음 **[변경]** |
-| MEMBER_ALREADY_EXISTS | 이미 등록된 회원 **[변경]** |
 | LOTTO_NUMBER_NOT_FOUND | 저장 번호 없음 |
 | LOTTO_NUMBER_INVALID_COUNT | 번호 개수 오류 |
 | LOTTO_NUMBER_DUPLICATED | 번호 중복 |

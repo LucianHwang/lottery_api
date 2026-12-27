@@ -51,18 +51,15 @@
 
 ## members
 
-**[변경]** 원문의 `password_hash`를 없앴다. 비밀번호는 Supabase Auth만 가진다.
+**[변경]** 원문의 `password_hash`와 `email`을 없앴다. 비밀번호와 이메일은 Supabase Auth만 가진다. 위치 기반 서비스 동의와 푸시 알림 동의 시각은 해당 기능을 만들 때 추가한다.
 
 | 컬럼 | 타입 | 필수 | 설명 |
 |---|---|:-:|---|
 | id | UUID | Y | 회원 ID. 토큰의 `sub` |
-| email | VARCHAR(255) | Y | 이메일 **[제안 P11]** |
 | nickname | VARCHAR(50) | Y | 닉네임 |
 | status | VARCHAR(30) | Y | ACTIVE, WITHDRAWN, SUSPENDED |
 | terms_agreed_at | TIMESTAMPTZ | Y | 이용약관 동의 시각 |
 | privacy_agreed_at | TIMESTAMPTZ | Y | 개인정보 처리방침 동의 시각 |
-| location_agreed_at | TIMESTAMPTZ | N | 위치 기반 서비스 동의 시각 **[제안 P2]** |
-| push_agreed_at | TIMESTAMPTZ | N | 푸시 알림 동의 시각 **[제안 P2]** |
 | created_at | TIMESTAMPTZ | Y | 생성 시각 |
 | updated_at | TIMESTAMPTZ | Y | 수정 시각 |
 | deleted_at | TIMESTAMPTZ | N | 탈퇴 시각 |
@@ -70,13 +67,10 @@
 ```sql
 CREATE TABLE members (
     id UUID PRIMARY KEY,
-    email VARCHAR(255) NOT NULL,
     nickname VARCHAR(50) NOT NULL,
     status VARCHAR(30) NOT NULL DEFAULT 'ACTIVE',
     terms_agreed_at TIMESTAMPTZ NOT NULL,
     privacy_agreed_at TIMESTAMPTZ NOT NULL,
-    location_agreed_at TIMESTAMPTZ NULL,
-    push_agreed_at TIMESTAMPTZ NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     deleted_at TIMESTAMPTZ NULL,
@@ -84,12 +78,11 @@ CREATE TABLE members (
     CONSTRAINT chk_members_status
         CHECK (status IN ('ACTIVE', 'WITHDRAWN', 'SUSPENDED'))
 );
-
-CREATE UNIQUE INDEX ux_members_email
-    ON members (email);
 ```
 
 ## member_lotto_numbers
+
+**[변경]** 번호별 알림 여부(`notification_enabled`)는 푸시를 도입할 때 추가한다.
 
 | 컬럼 | 타입 | 필수 | 설명 |
 |---|---|:-:|---|
@@ -100,7 +93,6 @@ CREATE UNIQUE INDEX ux_members_email
 | target_draw_no | INTEGER | N | 대상 회차 **[제안 P5]** |
 | repeat_weekly | BOOLEAN | Y | 매주 반복 확인 여부 |
 | memo | VARCHAR(500) | N | 메모 |
-| notification_enabled | BOOLEAN | Y | 이 번호의 알림 여부 **[제안 P2]** |
 | created_at | TIMESTAMPTZ | Y | 생성 시각 |
 | updated_at | TIMESTAMPTZ | Y | 수정 시각 |
 | deleted_at | TIMESTAMPTZ | N | 삭제 시각 |
@@ -119,7 +111,6 @@ CREATE TABLE member_lotto_numbers (
     target_draw_no INTEGER NULL,
     repeat_weekly BOOLEAN NOT NULL DEFAULT FALSE,
     memo VARCHAR(500) NULL,
-    notification_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     deleted_at TIMESTAMPTZ NULL,

@@ -14,6 +14,11 @@ export class ApiError extends Error {
   }
 }
 
+/** 백엔드가 이 코드들 중 하나로 거절했는지 */
+export function hasCode(error: unknown, ...codes: string[]): error is ApiError {
+  return error instanceof ApiError && error.code !== undefined && codes.includes(error.code)
+}
+
 /** 로그인 없이 볼 수 있는 정보를 가져온다. */
 export function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   return request<T>(path, { signal })

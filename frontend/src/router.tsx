@@ -3,30 +3,49 @@ import { RequireMember } from './features/member/RequireMember.tsx'
 import { ComingSoonPage } from './pages/ComingSoonPage.tsx'
 import { DrawsPage } from './pages/DrawsPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
+import { MyNumbersPage } from './pages/MyNumbersPage.tsx'
+import { NumberDetailPage } from './pages/NumberDetailPage.tsx'
+import { NumberEditPage } from './pages/NumberEditPage.tsx'
+import { NumberNewPage } from './pages/NumberNewPage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { SignupCompletePage } from './pages/SignupCompletePage.tsx'
 import { SignupPage } from './pages/SignupPage.tsx'
 import { AppLayout } from './shared/ui/AppLayout.tsx'
+import { RootLayout } from './shared/ui/RootLayout.tsx'
 
 // 주소와 화면을 연결한다. 전체 화면 목록은 docs/screens.md에 있다.
 export const router = createBrowserRouter([
   {
-    element: <AppLayout />,
+    element: <RootLayout />,
     children: [
-      { path: '/', element: <Navigate to="/draws" replace /> },
-      { path: '/draws', element: <DrawsPage /> },
+      {
+        element: <AppLayout />,
+        children: [
+          { path: '/', element: <Navigate to="/draws" replace /> },
+          { path: '/draws', element: <DrawsPage /> },
+          {
+            element: <RequireMember />,
+            children: [
+              { path: '/my/numbers', element: <MyNumbersPage /> },
+              { path: '/my/results', element: <ComingSoonPage name="내 당첨 결과" /> },
+              { path: '/settings', element: <SettingsPage /> },
+            ],
+          },
+          { path: '*', element: <Navigate to="/draws" replace /> },
+        ],
+      },
+      // 로그인이 필요하지만 하단 메뉴가 없는 화면
       {
         element: <RequireMember />,
         children: [
-          { path: '/my/numbers', element: <ComingSoonPage name="내 번호" /> },
-          { path: '/my/results', element: <ComingSoonPage name="내 당첨 결과" /> },
-          { path: '/settings', element: <SettingsPage /> },
+          { path: '/my/numbers/new', element: <NumberNewPage /> },
+          { path: '/my/numbers/:lottoNumberId', element: <NumberDetailPage /> },
+          { path: '/my/numbers/:lottoNumberId/edit', element: <NumberEditPage /> },
         ],
       },
-      { path: '*', element: <Navigate to="/draws" replace /> },
+      { path: '/login', element: <LoginPage /> },
+      { path: '/signup', element: <SignupPage /> },
+      { path: '/signup/complete', element: <SignupCompletePage /> },
     ],
   },
-  { path: '/login', element: <LoginPage /> },
-  { path: '/signup', element: <SignupPage /> },
-  { path: '/signup/complete', element: <SignupCompletePage /> },
 ])

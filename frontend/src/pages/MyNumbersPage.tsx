@@ -1,0 +1,135 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { isFull, useMyNumbers, type MyNumber } from '../features/numbers/api.ts'
+import { LimitDialog } from '../features/numbers/LimitDialog.tsx'
+import { drawLabel } from '../features/numbers/drawLabel.ts'
+import { formatMonthDay } from '../shared/lib/format.ts'
+import { ChevronIcon } from '../shared/ui/ChevronIcon.tsx'
+import { LottoBalls } from '../shared/ui/LottoBalls.tsx'
+import { Message } from '../shared/ui/Message.tsx'
+import { OutlineButton } from '../shared/ui/OutlineButton.tsx'
+
+const ADD_BUTTON = 'flex items-center justify-center rounded-xl bg-brand font-semibold text-white'
+
+export function MyNumbersPage() {
+  const { data: numbers, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useMyNumbers()
+  const [limitOpen, setLimitOpen] = useState(false)
+
+  return (
+    <>
+      <title>내 번호 | LottoMate</title>
+      <header className="flex min-h-[76px] items-center justify-between px-5 pt-5 pb-3">
+        <h1 className="text-[28px] leading-[1.3] font-bold">내 번호</h1>
+        {numbers && numbers.length > 0 && (
+          <AddButton full={isFull(numbers)} onFull={() => setLimitOpen(true)} />
+        )}
+      </header>
+      {numbers ? (
+        <NumberList numbers={numbers} />
+      ) : isError ? (
+        <Message title="번호를 불러오지 못했어요" description="인터넷 연결을 확인하고 다시 시도해 주세요.">
+          <OutlineButton onClick={() => refetch()}>다시 시도</OutlineButton>
+        </Message>
+      ) : (
+        <ListSkeleton />
+      )}
+      {hasNextPage && (
+        <div className="flex flex-col px-5 pt-3.5 pb-6">
+          <OutlineButton disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
+            {isFetchingNextPage ? '불러오는 중' : '지난 번호 더 보기'}
+          </OutlineButton>
+        </div>
+      )}
+      <LimitDialog open={limitOpen} onClose={() => setLimitOpen(false)} />
+    </>
+  )
+}
+
+function AddButton({ full, onFull }: { full: boolean; onFull: () => void }) {
+  const className = `${ADD_BUTTON} h-11 px-4`
+  if (full) {
+    return (
+      <button type="button" onClick={onFull} className={className}>
+        번호 추가
+      </button>
+    )
+  }
+  return (
+    <Link to="/my/numbers/new" className={className}>
+      번호 추가
+    </Link>
+  )
+}
+
+function NumberList({ numbers }: { numbers: MyNumber[] }) {
+  if (numbers.length === 0) return <Empty />
+
+  // 서버가 앞으로 확인할 번호를 먼저 보내므로 나누기만 하면 된다.
+  const upcoming = numbers.filter((number) => !number.drawn)
+  const past = numbers.filter((number) => number.drawn)
+  return (
+    <>
+      <NumberRows numbers={upcoming} />
+      {past.length > 0 && (
+        <section>
+          <h2 className="px-5 pt-7 pb-1 text-[17px] font-bold">지난 번호</h2>
+          <NumberRows numbers={past} />
+        </section>
+      )}
+    </>
+  )
+}
+
+function NumberRows({ numbers }: { numbers: MyNumber[] }) {
+  return (
+    <ul>
+      {numbers.map((number) => (
+        <li key={number.id} className="border-b border-line">
+          <Link to={`/my/numbers/${number.id}`} className="flex items-center justify-between gap-3 px-5 py-4">
+            <span className="flex min-w-0 flex-col gap-2.5">
+              <span>
+                <span className="block truncate text-[17px] font-semibold">{number.title}</span>
+                <span className="block text-[15px] text-sub">{whenLabel(number)}</span>
+              </span>
+              <LottoBalls numbers={number.numbers} size="small" />
+            </span>
+            <ChevronIcon className="-rotate-90" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function whenLabel({ targetDrawNo, targetDrawDate, drawn }: MyNumber): string {
+  if (!targetDrawNo || !targetDrawDate) return '매주 확인'
+  if (drawn) return drawLabel(targetDrawNo, targetDrawDate)
+  return `${targetDrawNo}회만 확인, ${formatMonthDay(targetDrawDate)} 추첨`
+}
+
+function Empty() {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center px-5 pb-10 text-center">
+      <div aria-hidden className="mb-5 flex gap-1.5">
+        {Array.from({ length: 6 }, (_, index) => (
+          <span key={index} className="size-8 rounded-full border-2 border-dashed border-outline" />
+        ))}
+      </div>
+      <h2 className="text-xl font-bold">아직 저장한 번호가 없어요</h2>
+      <p className="mt-1 mb-5 text-sub">번호를 저장하고 매주 당첨 결과를 확인해 보세요.</p>
+      <Link to="/my/numbers/new" className={`${ADD_BUTTON} h-[52px] px-7 text-[17px]`}>
+        번호 추가
+      </Link>
+    </div>
+  )
+}
+
+function ListSkeleton() {
+  return (
+    <div role="status" aria-label="내 번호를 불러오는 중" className="flex flex-col gap-4 px-5 pt-4 motion-safe:animate-pulse">
+      {Array.from({ length: 3 }, (_, index) => (
+        <div key={index} className="h-[92px] rounded-lg bg-band" />
+      ))}
+    </div>
+  )
+}

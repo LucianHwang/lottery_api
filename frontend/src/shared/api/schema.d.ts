@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/api/v1/my/lotto-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 내 번호 목록
+         * @description 매주 확인하는 번호, 추첨이 가까운 번호, 추첨이 끝난 번호 순서로 돌려준다.
+         */
+        get: operations["getAll"];
+        put?: never;
+        /** 내 번호 저장 */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/members": {
         parameters: {
             query?: never;
@@ -22,6 +43,25 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/lotto-numbers/{lottoNumberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 내 번호 상세 */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        /** 내 번호 삭제 */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        /** 내 번호 수정 */
+        patch: operations["update"];
         trace?: never;
     };
     "/api/v1/stores/winning": {
@@ -81,6 +121,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/draws/upcoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 앞으로 추첨할 회차
+         * @description 번호를 저장할 때 고를 수 있는 회차를 가까운 순서로 돌려준다.
+         */
+        get: operations["getUpcoming"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/draws/latest": {
         parameters: {
             query?: never;
@@ -102,6 +162,46 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        LottoNumberRequest: {
+            title: string;
+            numbers: number[];
+            /**
+             * Format: int32
+             * @description repeatWeekly가 false면 필수. true면 무시한다.
+             */
+            targetDrawNo?: number;
+            repeatWeekly: boolean;
+            memo?: string;
+        };
+        ApiResponseLottoNumberResponse: {
+            success: boolean;
+            data: components["schemas"]["LottoNumberResponse"];
+            message?: string;
+        };
+        LottoNumberResponse: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            numbers: number[];
+            repeatWeekly: boolean;
+            /**
+             * Format: int32
+             * @description 매주 확인하면 없음
+             */
+            targetDrawNo?: number;
+            /**
+             * Format: date
+             * @description targetDrawNo의 추첨일
+             */
+            targetDrawDate?: string;
+            /** @description 추첨이 끝난 회차의 번호인지 */
+            drawn: boolean;
+            memo?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         MemberCreateRequest: {
             nickname: string;
             termsAgreed: boolean;
@@ -150,6 +250,23 @@ export interface components {
             selectionType: "AUTO" | "MANUAL" | "SEMI_AUTO" | "UNKNOWN";
             /** Format: int32 */
             count: number;
+        };
+        ApiResponsePageResponseLottoNumberResponse: {
+            success: boolean;
+            data: components["schemas"]["PageResponseLottoNumberResponse"];
+            message?: string;
+        };
+        PageResponseLottoNumberResponse: {
+            content: components["schemas"]["LottoNumberResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            hasNext: boolean;
         };
         ApiResponsePageResponseDrawResponse: {
             success: boolean;
@@ -203,9 +320,25 @@ export interface components {
             totalPages: number;
             hasNext: boolean;
         };
+        ApiResponseListUpcomingDrawResponse: {
+            success: boolean;
+            data: components["schemas"]["UpcomingDrawResponse"][];
+            message?: string;
+        };
+        UpcomingDrawResponse: {
+            /** Format: int32 */
+            drawNo: number;
+            /** Format: date */
+            drawDate: string;
+        };
         ApiResponseDrawResponse: {
             success: boolean;
             data: components["schemas"]["DrawResponse"];
+            message?: string;
+        };
+        ApiResponseVoid: {
+            success: boolean;
+            data: unknown;
             message?: string;
         };
     };
@@ -217,6 +350,53 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getAll: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseLottoNumberResponse"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LottoNumberRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLottoNumberResponse"];
+                };
+            };
+        };
+    };
     register: {
         parameters: {
             query?: never;
@@ -237,6 +417,76 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMemberResponse"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lottoNumberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLottoNumberResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lottoNumberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lottoNumberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LottoNumberRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLottoNumberResponse"];
                 };
             };
         };
@@ -302,6 +552,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePageResponseDrawResponse"];
+                };
+            };
+        };
+    };
+    getUpcoming: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListUpcomingDrawResponse"];
                 };
             };
         };

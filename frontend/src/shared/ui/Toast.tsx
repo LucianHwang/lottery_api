@@ -18,7 +18,7 @@ export function Toast() {
   return (
     <p
       role="status"
-      className="fixed inset-x-0 bottom-[calc(74px+env(safe-area-inset-bottom))] mx-auto w-[calc(100%-40px)] max-w-[440px] rounded-xl bg-ink px-4 py-3.5 text-center text-white"
+      className="fixed inset-x-0 bottom-[calc(90px+env(safe-area-inset-bottom))] mx-auto w-[calc(100%-40px)] max-w-[440px] rounded-xl bg-ink px-4 py-3.5 text-center text-white"
     >
       {message}
     </p>

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, authedRequest } from '../../shared/api/client.ts'
+import { ApiError, authedRequest, hasCode } from '../../shared/api/client.ts'
 import type { components } from '../../shared/api/schema'
 import { useSession } from '../../shared/auth/session.ts'
 
@@ -30,8 +30,4 @@ export async function registerMember(request: MemberCreateRequest): Promise<Memb
     if (hasCode(error, 'MEMBER_ALREADY_EXISTS')) return authedRequest<Member>('/members/me')
     throw error
   }
-}
-
-export function hasCode(error: unknown, ...codes: string[]): error is ApiError {
-  return error instanceof ApiError && error.code !== undefined && codes.includes(error.code)
 }

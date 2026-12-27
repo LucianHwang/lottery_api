@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useDraws } from '../features/draws/api.ts'
 import { LatestDraw } from '../features/draws/LatestDraw.tsx'
 import { PastDrawItem } from '../features/draws/PastDrawItem.tsx'
+import { Message } from '../shared/ui/Message.tsx'
 import { OutlineButton } from '../shared/ui/OutlineButton.tsx'
 
 export function DrawsPage() {
@@ -63,18 +64,6 @@ export function DrawsPage() {
         </section>
       )}
     </>
-  )
-}
-
-function Message({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-      <div>
-        <h1 className="text-xl font-bold">{title}</h1>
-        <p className="mt-1 text-sub">{description}</p>
-      </div>
-      {children}
-    </div>
   )
 }
 

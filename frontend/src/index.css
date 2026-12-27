@@ -11,6 +11,8 @@
   --color-band: #f3f1f5;
   --color-outline: #b9afc4;
   --color-brand-tint: #f3eff7;
+  --color-field: #8b8198; /* 입력 칸 테두리 */
+  --color-error: #b42318;
 
   /* 번호 공: 1~10, 11~20, 21~30, 31~40, 41~45 */
   --color-ball-1: #f5c518;

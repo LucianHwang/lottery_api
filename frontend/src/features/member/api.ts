@@ -1,0 +1,37 @@
+import { useQuery } from '@tanstack/react-query'
+import { ApiError, authedRequest } from '../../shared/api/client.ts'
+import type { components } from '../../shared/api/schema'
+import { useSession } from '../../shared/auth/session.ts'
+
+export type Member = components['schemas']['MemberResponse']
+type MemberCreateRequest = components['schemas']['MemberCreateRequest']
+
+/** 사용자마다 따로 저장해서, 다른 계정으로 로그인했을 때 앞사람 정보가 보이지 않게 한다. */
+export const meKey = (userId: string | undefined) => ['me', userId]
+
+/** 로그인한 사람의 회원 정보 */
+export function useMe() {
+  const userId = useSession()?.user.id
+  return useQuery({
+    queryKey: meKey(userId),
+    queryFn: ({ signal }) => authedRequest<Member>('/members/me', { signal }),
+    enabled: userId !== undefined,
+    staleTime: 60_000,
+    // 회원 정보가 없거나 탈퇴한 경우는 다시 물어도 같으므로 연결 문제일 때만 한 번 더 시도한다.
+    retry: (count, error) => count < 1 && !(error instanceof ApiError && error.status < 500),
+  })
+}
+
+export async function registerMember(request: MemberCreateRequest): Promise<Member> {
+  try {
+    return await authedRequest<Member>('/members', { method: 'POST', body: request })
+  } catch (error) {
+    // 저장은 됐는데 응답을 받지 못해 다시 누른 경우
+    if (hasCode(error, 'MEMBER_ALREADY_EXISTS')) return authedRequest<Member>('/members/me')
+    throw error
+  }
+}
+
+export function hasCode(error: unknown, ...codes: string[]): error is ApiError {
+  return error instanceof ApiError && error.code !== undefined && codes.includes(error.code)
+}

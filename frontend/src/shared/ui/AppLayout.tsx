@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { Toast } from './Toast.tsx'
 
 const iconProps = {
   'aria-hidden': true,
@@ -55,6 +56,7 @@ export function AppLayout() {
       <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
+      <Toast />
       <nav
         aria-label="하단 메뉴"
         className="sticky bottom-0 grid grid-cols-3 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]"

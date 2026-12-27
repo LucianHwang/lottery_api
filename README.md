@@ -43,16 +43,30 @@
 
 DB는 `docker compose down`으로 멈춘다. 데이터는 남아 있으며, `-v`를 붙이면 데이터까지 지워진다.
 
+## 로그인 연결하기
+
+회차 화면은 그냥 볼 수 있지만, 가입과 로그인에는 Supabase 프로젝트가 필요하다.
+
+1. [Supabase](https://supabase.com)에서 프로젝트를 만든다.
+2. 로그인 설정(Sign In / Providers)에서 이메일 확인(Confirm email)을 끄고, Email 항목에서 비밀번호 최소 길이를 8로 바꾼다. 이메일 확인은 공개 배포 전에 다시 켠다.
+3. 프로젝트 주소를 `frontend/.env.development`의 `VITE_SUPABASE_URL`과 `backend/src/main/resources/application-local.yml`의 `app.supabase.url`에 똑같이 넣는다.
+4. Publishable key를 `frontend/.env.development`의 `VITE_SUPABASE_PUBLISHABLE_KEY`에 넣는다.
+5. 백엔드와 프론트엔드를 다시 실행한다.
+
+프로젝트 주소와 Publishable key는 브라우저에 공개되는 값이다. Secret key와 `service_role` key는 어떤 파일에도 넣지 않는다.
+
 ## 환경변수
 
-로컬에서는 따로 설정할 것이 없다. 운영에서는 아래 값이 필요하다.
+로컬에서는 위의 로그인 연결 말고는 설정할 것이 없다. 운영에서는 아래 값이 필요하다.
 
 | 위치 | 이름 | 설명 |
 |---|---|---|
 | backend | `SPRING_PROFILES_ACTIVE` | `prod` |
 | backend | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Supabase DB 접속 정보 |
 | backend | `WEB_ORIGINS` | 웹 화면 주소. 여러 개면 쉼표로 구분 |
+| backend | `SUPABASE_URL` | Supabase 프로젝트 주소. 로그인 토큰을 확인할 때 쓴다 |
 | frontend | `VITE_API_BASE_URL` | 백엔드 주소. 빌드할 때 필요 |
+| frontend | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase 프로젝트 주소와 공개 키. 빌드할 때 필요 |
 
 ## 문서
 

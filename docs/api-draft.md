@@ -73,13 +73,14 @@ Authorization: Bearer {Supabase access token}
 | GET | `/draws/upcoming` | 앞으로 추첨할 회차 **[변경]** | 불필요 | 1차 |
 | GET | `/draws/{drawNo}` | 특정 회차 당첨번호 | 불필요 | 1차 |
 | GET | `/draws/{drawNo}/my-results` | 내 특정 회차 당첨 결과 | 필요 | 1차 |
-| POST | `/draws/{drawNo}/check-my-numbers` | 내 저장 번호 즉시 확인 | 필요 | 1차 |
+| GET | `/my/lotto-results/draws` | 내 결과가 있는 회차 **[변경]** | 필요 | 1차 |
 | POST | `/members` | 회원 정보 등록 **[변경]** | 토큰만 | 1차 |
 | GET | `/members/me` | 내 정보 조회 **[변경]** | 필요 | 1차 |
 | PATCH | `/members/me` | 내 정보 수정 **[변경]** | 필요 | 1차 |
 | DELETE | `/members/me` | 회원 탈퇴 **[변경]** | 필요 | 1차 |
 | GET | `/my/lotto-numbers` | 내 번호 목록 | 필요 | 1차 |
 | GET | `/my/lotto-numbers/{lottoNumberId}` | 내 번호 상세 | 필요 | 1차 |
+| GET | `/my/lotto-numbers/{lottoNumberId}/results` | 번호 하나의 회차별 결과 **[변경]** | 필요 | 1차 |
 | POST | `/my/lotto-numbers` | 내 번호 저장 | 필요 | 1차 |
 | PATCH | `/my/lotto-numbers/{lottoNumberId}` | 내 번호 수정 | 필요 | 1차 |
 | DELETE | `/my/lotto-numbers/{lottoNumberId}` | 내 번호 삭제 | 필요 | 1차 |
@@ -214,58 +215,50 @@ Authorization: Bearer {Supabase access token}
 
 **[변경]** 원문의 등수, 지역, 정렬, 페이지 파라미터는 없앴다. 한 회차에 100곳 안팎이라 한 번에 받아 화면에서 거른다. 거리와 좌표는 3차에서 추가한다.
 
-### GET /draws/{drawNo}/my-results
+### GET /draws/{drawNo}/my-results **[변경]**
 
 ```json
 {
-  "draw": {
-    "drawNo": 1212,
-    "drawDate": "2026-02-21",
-    "drawStatus": "PRIZE_CONFIRMED",
-    "numbers": [5, 8, 25, 31, 41, 44],
-    "bonusNumber": 45
-  },
+  "drawNo": 1256,
+  "drawDate": "2026-12-26",
+  "numbers": [9, 10, 15, 21, 23, 40],
+  "bonusNumber": 28,
   "results": [
     {
       "lottoNumberId": 10,
-      "title": "이번 주 번호",
-      "numbers": [5, 8, 25, 31, 41, 44],
-      "matchedCount": 6,
-      "bonusMatched": false,
-      "rank": 1,
-      "rankText": "1등",
-      "prizeAmount": 2654089032,
-      "checkedAt": "2026-02-21T20:58:00+09:00"
+      "title": "매주 쓰는 번호",
+      "result": {
+        "drawNo": 1256,
+        "drawDate": "2026-12-26",
+        "numbers": [9, 10, 15, 21, 23, 28],
+        "matchedNumbers": [9, 10, 15, 21, 23, 28],
+        "matchedCount": 5,
+        "bonusMatched": true,
+        "rank": 2,
+        "prizeAmount": 66169316
+      }
     }
   ]
 }
 ```
 
-`results[].numbers`는 저장 번호의 현재 값이다. **[제안 P6]**
+* `result.numbers`는 계산할 때의 번호다. 나중에 번호를 고쳐도 바뀌지 않는다.
+* `matchedNumbers`에 보너스 번호는 2등일 때만 넣는다. `matchedCount`는 보너스 번호를 세지 않는다.
+* 낙첨이면 `rank`는 `null`, `prizeAmount`는 0이다. 당첨금은 세금을 떼기 전 금액이다.
+* 높은 등수, 많이 맞은 번호 순서로 돌려준다. 삭제한 번호의 결과는 뺀다.
+* 저장되지 않은 회차면 `DRAW_NOT_FOUND`를 반환한다.
 
-### POST /draws/{drawNo}/check-my-numbers
+원문의 `POST /draws/{drawNo}/check-my-numbers`(즉시 확인)는 만들지 않는다. 당첨번호를 저장한 직후 서버가 모두 계산한다.
 
-배치 실행 이후 결과가 없거나, 사용자가 직접 특정 회차 기준으로 저장 번호를 확인하고 싶을 때 사용한다. 요청 본문은 없다. 이미 결과가 있으면 중복 저장하지 않고 갱신한다.
+### GET /my/lotto-results/draws **[변경]**
+
+내 결과가 있는 회차를 최신 회차부터 모두 돌려준다.
 
 ```json
-{
-  "drawNo": 1212,
-  "checkedCount": 3,
-  "results": [
-    {
-      "lottoNumberId": 10,
-      "title": "이번 주 번호",
-      "numbers": [5, 8, 25, 31, 41, 44],
-      "matchedCount": 6,
-      "bonusMatched": false,
-      "rank": 1,
-      "prizeAmount": 2654089032
-    }
-  ]
-}
+[
+  { "drawNo": 1256, "drawDate": "2026-12-26", "checkedCount": 3, "wonCount": 1 }
+]
 ```
-
-추첨 전 회차면 `DRAW_NOT_CONFIRMED`를 반환한다.
 
 ---
 
@@ -352,8 +345,6 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 }
 ```
 
-화면의 번호 카드에는 "최근 당첨 결과 요약"이 있지만 원문 응답에는 없다. **[제안 P12]**
-
 ### GET /my/lotto-numbers/{lottoNumberId}
 
 ```json
@@ -366,20 +357,19 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
   "memo": "고정 번호",
   "latestResult": {
     "drawNo": 1212,
-    "matchedCount": 6,
-    "bonusMatched": false,
     "rank": 1,
-    "prizeAmount": 2654089032,
-    "checkedAt": "2026-02-21T21:00:00+09:00"
+    "prizeAmount": 2654089032
   }
 }
 ```
 
-화면의 "회차별 결과 목록"에 필요한 데이터도 원문 응답에는 없다. **[제안 P12]**
-
-**[변경]** 저장한 번호 하나는 목록과 상세에서 같은 형식으로 돌려준다. 위 필드에 추첨일 `targetDrawDate`와 추첨이 끝났는지를 나타내는 `drawn`을 더했다. `latestResult`는 당첨 결과를 만들 때 추가한다.
+**[변경]** 저장한 번호 하나는 목록과 상세에서 같은 형식으로 돌려준다. 위 필드에 추첨일 `targetDrawDate`와 추첨이 끝났는지를 나타내는 `drawn`을 더했다. `latestResult`는 지금 번호의 가장 최근 결과다. 아직 확인한 회차가 없거나, 그 뒤에 번호 6개를 고쳤으면 `null`이다. 낙첨이면 `rank`가 `null`이다.
 
 **[변경]** 목록은 매주 확인하는 번호, 추첨이 가까운 번호, 추첨이 끝난 번호 순서다. `size`는 최대 100이다. `includeDeleted`는 쓰는 화면이 없어 만들지 않았다.
+
+### GET /my/lotto-numbers/{lottoNumberId}/results **[변경]**
+
+번호 하나의 결과를 최신 회차부터 페이지로 돌려준다. `size`는 기본 10, 최대 100이다. `content` 항목은 `GET /draws/{drawNo}/my-results`의 `result`와 같다.
 
 ### POST /my/lotto-numbers
 
@@ -472,7 +462,6 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 | LOTTO_NUMBER_DRAW_NOT_SELECTABLE | 고를 수 없는 회차 **[변경]** |
 | LOTTO_NUMBER_ACCESS_DENIED | 다른 사용자의 번호 접근 |
 | DRAW_NOT_FOUND | 회차 정보 없음 |
-| DRAW_NOT_CONFIRMED | 추첨 전 회차. 즉시 확인(`check-my-numbers`)에서만 사용 **[변경]** |
 | DRAW_EXTERNAL_API_FAILED | 당첨번호 외부 API 호출 실패 |
 | STORE_EXTERNAL_API_FAILED | 당첨 판매점 외부 API 호출 실패 |
 | DRAW_ALREADY_EXISTS | 이미 저장된 회차 |

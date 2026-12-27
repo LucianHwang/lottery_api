@@ -92,6 +92,7 @@ CREATE TABLE members (
 | number_1 ~ number_6 | SMALLINT | Y | 번호. 오름차순 |
 | target_draw_no | INTEGER | N | 대상 회차. `repeat_weekly`가 false면 필수 **[변경]** |
 | repeat_weekly | BOOLEAN | Y | 매주 반복 확인 여부 |
+| check_from_draw_no | INTEGER | Y | 이 회차부터 확인. 저장하거나 번호, 회차를 고친 다음 첫 추첨. V11에서 추가 **[변경]** |
 | memo | VARCHAR(500) | N | 메모 |
 | created_at | TIMESTAMPTZ | Y | 생성 시각 |
 | updated_at | TIMESTAMPTZ | Y | 수정 시각 |
@@ -258,12 +259,19 @@ CREATE INDEX idx_lotto_draws_draw_status
 
 ## member_lotto_results
 
+**[변경]** 계산할 때 쓴 번호 6개를 함께 저장한다. 번호를 고쳐도 지난 결과가 바뀌지 않는다.
+
+당첨번호를 저장한 직후, 삭제하지 않았고 `check_from_draw_no`가 그 회차 이하인 번호 중 매주 확인하거나 대상 회차가 같은 번호를 계산한다. 이미 결과가 있으면 건너뛰므로 다시 실행해도 되고, 지난주를 놓쳤으면 그 회차도 함께 계산한다.
+
+추첨(20:35)과 결과 저장(20:55 이후) 사이에 번호나 회차를 고치거나 번호를 삭제하면 그 회차의 결과는 남지 않는다.
+
 | 컬럼 | 타입 | 필수 | 설명 |
 |---|---|:-:|---|
 | id | BIGSERIAL | Y | 결과 ID |
 | member_id | UUID | Y | 회원 ID |
-| member_lotto_number_id | BIGINT | Y | 번호 세트 ID **[제안 P6]** |
+| member_lotto_number_id | BIGINT | Y | 번호 세트 ID |
 | draw_no | INTEGER | Y | 회차 |
+| number_1 ~ number_6 | SMALLINT | Y | 계산할 때의 번호 **[변경]** |
 | matched_count | SMALLINT | Y | 일치 번호 수 |
 | bonus_matched | BOOLEAN | Y | 보너스 번호 일치 여부 |
 | result_rank | SMALLINT | N | 1~5등. 낙첨이면 NULL |
@@ -277,6 +285,12 @@ CREATE TABLE member_lotto_results (
     member_id UUID NOT NULL,
     member_lotto_number_id BIGINT NOT NULL,
     draw_no INTEGER NOT NULL,
+    number_1 SMALLINT NOT NULL,
+    number_2 SMALLINT NOT NULL,
+    number_3 SMALLINT NOT NULL,
+    number_4 SMALLINT NOT NULL,
+    number_5 SMALLINT NOT NULL,
+    number_6 SMALLINT NOT NULL,
     matched_count SMALLINT NOT NULL,
     bonus_matched BOOLEAN NOT NULL DEFAULT FALSE,
     result_rank SMALLINT NULL,

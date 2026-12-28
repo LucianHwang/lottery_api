@@ -7,6 +7,7 @@ import { MyResultsPage } from './pages/MyResultsPage.tsx'
 import { NumberDetailPage } from './pages/NumberDetailPage.tsx'
 import { NumberEditPage } from './pages/NumberEditPage.tsx'
 import { NumberNewPage } from './pages/NumberNewPage.tsx'
+import { ProfilePage } from './pages/ProfilePage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { SignupCompletePage } from './pages/SignupCompletePage.tsx'
 import { SignupPage } from './pages/SignupPage.tsx'
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
           { path: '/my/numbers/new', element: <NumberNewPage /> },
           { path: '/my/numbers/:lottoNumberId', element: <NumberDetailPage /> },
           { path: '/my/numbers/:lottoNumberId/edit', element: <NumberEditPage /> },
+          { path: '/settings/profile', element: <ProfilePage /> },
         ],
       },
       { path: '/login', element: <LoginPage /> },

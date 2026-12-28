@@ -314,7 +314,9 @@ API: `GET /my/lotto-results/draws`, `GET /draws/{drawNo}/my-results`
 
 ## 12. 설정 `/settings`
 
-* 내 정보
+**[변경]** API: `GET /members/me`
+
+* 내 정보. 지금 닉네임을 함께 보여주고, 누르면 내 정보 설정으로 이동한다. **[변경]**
 * 알림 설정 (푸시 도입 시점에 추가) **[변경]**
 * 위치 서비스 설정 (2차에 추가) **[변경]**
 * 푸시 권한 설정 (푸시 도입 시점에 추가) **[변경]**
@@ -326,9 +328,11 @@ API: `GET /my/lotto-results/draws`, `GET /draws/{drawNo}/my-results`
 **[변경]** API: `GET /members/me`, `PATCH /members/me`, `DELETE /members/me` (원문은 `/users/me`)
 
 * 이메일 (보기만 가능)
-* 닉네임
+* 닉네임 (2자 이상)
 * 저장 버튼
 * 회원 탈퇴 버튼
+
+**[변경]** 저장하면 `/settings`로 이동해 "내 정보를 수정했어요."를 잠깐 보여준다.
 
 **[변경]** 위치 기반 서비스 동의와 푸시 알림 동의는 해당 기능을 만들 때 추가한다.
 

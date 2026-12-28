@@ -64,6 +64,27 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/api/v1/members/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 내 정보 */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 내 정보 수정
+         * @description 닉네임을 바꾼다.
+         */
+        patch: operations["updateMe"];
+        trace?: never;
+    };
     "/api/v1/stores/winning": {
         parameters: {
             query?: never;
@@ -116,23 +137,6 @@ export interface paths {
          * @description 최신 회차부터 돌려준다.
          */
         get: operations["getByNumber"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/members/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 내 정보 */
-        get: operations["getMe"];
         put?: never;
         post?: never;
         delete?: never;
@@ -295,6 +299,9 @@ export interface components {
             status: "ACTIVE" | "WITHDRAWN" | "SUSPENDED";
             /** Format: date-time */
             createdAt: string;
+        };
+        MemberUpdateRequest: {
+            nickname: string;
         };
         ApiResponseListWinningStoreResponse: {
             success: boolean;
@@ -649,6 +656,50 @@ export interface operations {
             };
         };
     };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMemberResponse"];
+                };
+            };
+        };
+    };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMemberResponse"];
+                };
+            };
+        };
+    };
     getWinningStores: {
         parameters: {
             query: {
@@ -712,26 +763,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePageResponseLottoResultResponse"];
-                };
-            };
-        };
-    };
-    getMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseMemberResponse"];
                 };
             };
         };

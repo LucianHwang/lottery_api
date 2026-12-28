@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireMember } from './features/member/RequireMember.tsx'
 import { DrawsPage } from './pages/DrawsPage.tsx'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { MyNumbersPage } from './pages/MyNumbersPage.tsx'
 import { MyResultsPage } from './pages/MyResultsPage.tsx'
@@ -8,6 +9,7 @@ import { NumberDetailPage } from './pages/NumberDetailPage.tsx'
 import { NumberEditPage } from './pages/NumberEditPage.tsx'
 import { NumberNewPage } from './pages/NumberNewPage.tsx'
 import { ProfilePage } from './pages/ProfilePage.tsx'
+import { ResetPasswordPage } from './pages/ResetPasswordPage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { SignupCompletePage } from './pages/SignupCompletePage.tsx'
 import { SignupPage } from './pages/SignupPage.tsx'
@@ -48,6 +50,8 @@ export const router = createBrowserRouter([
         ],
       },
       { path: '/login', element: <LoginPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
       { path: '/signup', element: <SignupPage /> },
       { path: '/signup/complete', element: <SignupCompletePage /> },
     ],

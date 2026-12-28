@@ -98,6 +98,13 @@ export function LoginPage() {
           >
             회원가입
           </Link>
+          <Link
+            to="/forgot-password"
+            state={state}
+            className="flex h-11 items-center justify-center self-center px-3 text-[15px] font-medium text-sub"
+          >
+            비밀번호를 잊으셨나요?
+          </Link>
         </div>
       </form>
     </FormLayout>

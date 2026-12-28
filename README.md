@@ -70,9 +70,10 @@ docker compose up -d --wait
 
 1. [Supabase](https://supabase.com)에서 프로젝트를 만든다.
 2. 로그인 설정(Sign In / Providers)에서 이메일 확인(Confirm email)을 끄고, Email 항목에서 비밀번호 최소 길이를 8로 바꾼다. 이메일 확인은 공개 배포 전에 다시 켠다. Data API는 꺼 둔다.
-3. 프로젝트 주소를 `frontend/.env.development`의 `VITE_SUPABASE_URL`과 `backend/src/main/resources/application-local.yml`의 `app.supabase.url`에 똑같이 넣는다.
-4. Publishable key를 `frontend/.env.development`의 `VITE_SUPABASE_PUBLISHABLE_KEY`에 넣는다.
-5. 백엔드와 프론트엔드를 다시 실행한다.
+3. 비밀번호 재설정 메일의 링크가 화면으로 돌아오게 한다. Authentication의 URL Configuration에서 Redirect URLs에 `http://localhost:5173/reset-password`를 추가한다. 공개할 때는 실제 화면 주소로 추가한다. 기본 메일은 시간당 2통이고 프로젝트 팀원에게만 발송된다.
+4. 프로젝트 주소를 `frontend/.env.development`의 `VITE_SUPABASE_URL`과 `backend/src/main/resources/application-local.yml`의 `app.supabase.url`에 똑같이 넣는다.
+5. Publishable key를 `frontend/.env.development`의 `VITE_SUPABASE_PUBLISHABLE_KEY`에 넣는다.
+6. 백엔드와 프론트엔드를 다시 실행한다.
 
 프로젝트 주소와 Publishable key는 브라우저에 공개되는 값이다. Secret key는 회원 탈퇴 때 계정을 삭제하는 데만 쓰며 `backend/.env`의 `SUPABASE_SECRET_KEY`에만 넣는다. 다른 파일이나 `VITE_`로 시작하는 값에는 넣지 않는다. `service_role` key는 쓰지 않는다.
 

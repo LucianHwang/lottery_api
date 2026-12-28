@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useSession } from '../shared/auth/session.ts'
 import { LottoBalls } from '../shared/ui/LottoBalls.tsx'
+import { PrimaryLink } from '../shared/ui/PrimaryLink.tsx'
 
 // 저장한 번호가 어떻게 확인되는지 보여주는 예시. 당첨번호는 실제 1254회 결과다.
 const EXAMPLE = { numbers: [24, 33, 36, 39, 41, 43], bonusNumber: 23, mine: [7, 18, 24, 33, 41, 45], matched: [24, 33, 41] }
@@ -38,12 +39,7 @@ export function LandingPage() {
         </section>
         <div className="mt-auto flex flex-col gap-2.5 px-5 pt-5 pb-[calc(12px+env(safe-area-inset-bottom))]">
           {/* 로그인하지 않았으면 로그인 화면을 거쳐 번호 추가로 돌아온다. */}
-          <Link
-            to="/my/numbers/new"
-            className="flex h-[52px] items-center justify-center rounded-xl bg-brand text-[17px] font-semibold text-white"
-          >
-            내 번호 저장하기
-          </Link>
+          <PrimaryLink to="/my/numbers/new">내 번호 저장하기</PrimaryLink>
           <Link
             to="/draws"
             className="flex h-[52px] items-center justify-center rounded-xl border border-outline text-[17px] font-semibold"

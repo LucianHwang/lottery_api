@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import { useMyNumbers, useSaveMyNumber, useUpcomingDraws, type MyNumber } from '../features/numbers/api.ts'
+import { shortDrawLabel } from '../features/numbers/drawLabel.ts'
 import { NumberForm } from '../features/numbers/NumberForm.tsx'
 import { NumberLoading } from '../features/numbers/NumberLoading.tsx'
 
@@ -16,15 +17,18 @@ export function NumberNewPage() {
     return <NumberLoading title="번호 추가" backTo={LIST} queries={[numbers, draws]} />
   }
 
+  const upcoming = draws.data
   return (
     <NumberForm
       title="번호 추가"
       backTo={LIST}
       initial={{ title: suggestName(numbers.data), numbers: [], repeatWeekly: true }}
-      draws={draws.data}
+      draws={upcoming}
       onSave={async (input) => {
         await save.mutateAsync(input)
-        navigate(LIST, { replace: true, state: { toast: '번호를 저장했어요.' } })
+        const target = upcoming.find((draw) => draw.drawNo === input.targetDrawNo)
+        const when = target ? `${shortDrawLabel(target)}에` : `${shortDrawLabel(upcoming[0])}부터`
+        navigate(LIST, { replace: true, state: { toast: `번호를 저장했어요. ${when} 확인해요.` } })
       }}
     />
   )

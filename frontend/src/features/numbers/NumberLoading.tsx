@@ -1,7 +1,8 @@
 import { hasCode } from '../../shared/api/client.ts'
 import { BackLink } from '../../shared/ui/BackLink.tsx'
+import { LoadError } from '../../shared/ui/LoadError.tsx'
 import { Message } from '../../shared/ui/Message.tsx'
-import { OutlineButton } from '../../shared/ui/OutlineButton.tsx'
+import { ScreenFrame, ScreenSkeleton } from '../../shared/ui/ScreenFrame.tsx'
 
 type Query = { error: Error | null; refetch: () => unknown }
 
@@ -14,23 +15,17 @@ export function NumberLoading({ title, backTo, queries }: { title: string; backT
   )
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-white pt-[env(safe-area-inset-top)]">
+    <ScreenFrame back={<BackLink to={missing ? '/my/numbers' : backTo} />}>
       <title>{`${title} | LottoMate`}</title>
-      <header className="flex h-14 items-center px-2">
-        <BackLink to={missing ? '/my/numbers' : backTo} />
-      </header>
       {missing && <Message title="번호를 찾을 수 없어요" description="이미 삭제한 번호일 수 있어요." />}
       {!missing && failed.length > 0 && (
-        <Message title="번호를 불러오지 못했어요" description="인터넷 연결을 확인하고 다시 시도해 주세요.">
-          <OutlineButton onClick={() => failed.forEach((query) => query.refetch())}>다시 시도</OutlineButton>
-        </Message>
+        <LoadError
+          title="번호를 불러오지 못했어요"
+          error={failed[0].error}
+          onRetry={() => failed.forEach((query) => query.refetch())}
+        />
       )}
-      {failed.length === 0 && (
-        <div role="status" aria-label="불러오는 중" className="flex flex-col gap-4 px-5 pt-1 motion-safe:animate-pulse">
-          <div className="h-9 w-40 rounded-lg bg-band" />
-          <div className="h-64 rounded-lg bg-band" />
-        </div>
-      )}
-    </div>
+      {failed.length === 0 && <ScreenSkeleton />}
+    </ScreenFrame>
   )
 }

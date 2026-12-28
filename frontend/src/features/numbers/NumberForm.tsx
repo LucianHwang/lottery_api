@@ -1,4 +1,4 @@
-import { useId, useState, type SubmitEvent } from 'react'
+import { useId, useRef, useState, type SubmitEvent } from 'react'
 import { hasCode } from '../../shared/api/client.ts'
 import { focusFirstError } from '../../shared/lib/focusFirstError.ts'
 import { BackLink } from '../../shared/ui/BackLink.tsx'
@@ -8,6 +8,7 @@ import { SubmitButton } from '../../shared/ui/SubmitButton.tsx'
 import { TextField } from '../../shared/ui/TextField.tsx'
 import type { MyNumberInput, UpcomingDraw } from './api.ts'
 import { drawLabel } from './drawLabel.ts'
+import { LeaveDialog } from './LeaveDialog.tsx'
 import { LimitDialog } from './LimitDialog.tsx'
 import { NumberPicker, PICK_COUNT } from './NumberPicker.tsx'
 
@@ -25,9 +26,12 @@ type Props = {
 export function NumberForm({ title, backTo, initial, draws, onSave }: Props) {
   const formId = useId()
   const memoId = useId()
+  // 입력하는 동안 `initial`이 새로 만들어져도 처음 값과 비교하도록 따로 담아 둔다.
+  const [start] = useState({ ...initial, targetDrawNo: initial.targetDrawNo ?? draws[0].drawNo })
+  const saved = useRef(false)
   const [numbers, setNumbers] = useState(initial.numbers)
   const [weekly, setWeekly] = useState(initial.repeatWeekly)
-  const [drawNo, setDrawNo] = useState(initial.targetDrawNo ?? draws[0].drawNo)
+  const [drawNo, setDrawNo] = useState(start.targetDrawNo)
   const [name, setName] = useState(initial.title)
   const [memo, setMemo] = useState(initial.memo ?? '')
   const [submitted, setSubmitted] = useState(false)
@@ -38,6 +42,13 @@ export function NumberForm({ title, backTo, initial, draws, onSave }: Props) {
   const numbersMissing = numbers.length < PICK_COUNT
   const nameMissing = !name.trim()
 
+  const changed =
+    numbers.join() !== start.numbers.join() ||
+    weekly !== start.repeatWeekly ||
+    (!weekly && drawNo !== start.targetDrawNo) ||
+    name !== start.title ||
+    memo !== (start.memo ?? '')
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setSubmitted(true)
@@ -45,6 +56,8 @@ export function NumberForm({ title, backTo, initial, draws, onSave }: Props) {
     if (numbersMissing || nameMissing) return focusFirstError(event.currentTarget)
 
     setPending(true)
+    // 저장하고 나갈 때는 묻지 않는다.
+    saved.current = true
     try {
       await onSave({
         title: name.trim(),
@@ -54,6 +67,7 @@ export function NumberForm({ title, backTo, initial, draws, onSave }: Props) {
         memo: memo.trim() || undefined,
       })
     } catch (error) {
+      saved.current = false
       setPending(false)
       if (hasCode(error, 'LOTTO_NUMBER_LIMIT_EXCEEDED')) return setLimitOpen(true)
       setFormError(
@@ -132,6 +146,7 @@ export function NumberForm({ title, backTo, initial, draws, onSave }: Props) {
           </div>
         </div>
       </form>
+      <LeaveDialog shouldAsk={() => changed && !saved.current} />
       <LimitDialog open={limitOpen} onClose={() => setLimitOpen(false)} />
     </FormLayout>
   )

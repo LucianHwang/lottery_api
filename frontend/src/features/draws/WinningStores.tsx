@@ -58,7 +58,7 @@ export function WinningStores({ draw, enabled }: WinningStoresProps) {
               rank === value ? 'border-brand bg-brand-tint font-bold text-brand' : 'border-outline font-medium'
             }`}
           >
-            {value}등 {draw.winnerCounts[`rank${value}`]}건
+            {value}등 {region ? countWins(stores, value, region) : draw.winnerCounts[`rank${value}`]}건
           </button>
         ))}
         <span className="relative ml-auto min-w-0">
@@ -125,6 +125,14 @@ function winLabels({ wins }: WinningStore): string[] {
   return wins
     .map((win) => `${SELECTION_LABEL[win.selectionType]} ${total > 1 ? `${win.count}건` : ''}`.trim())
     .filter(Boolean)
+}
+
+/** 고른 지역의 당첨 건수. 한 판매점에서 여러 건이 나올 수 있어 점포 수와 다르다. */
+function countWins(stores: WinningStore[], rank: number, region: string): number {
+  return stores
+    .filter((store) => store.rank === rank && regionOf(store) === region)
+    .flatMap((store) => store.wins)
+    .reduce((sum, win) => sum + win.count, 0)
 }
 
 function regionOf(store: WinningStore): string {

@@ -64,7 +64,7 @@ export function LoginPage() {
     <FormLayout
       title="로그인"
       description="내 번호를 저장하고 당첨 결과를 확인할 수 있어요."
-      back={<BackLink to="/draws" />}
+      back={<BackLink to="/draws" from={['/landing']} />}
     >
       <form noValidate onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
         <TextField

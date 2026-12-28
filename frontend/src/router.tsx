@@ -45,7 +45,7 @@ export const router = createBrowserRouter([
       },
       // 로그인이 필요하지만 하단 메뉴가 없는 화면
       {
-        element: <RequireMember />,
+        element: <RequireMember framed />,
         children: [
           { path: '/my/numbers/new', element: <NumberNewPage /> },
           { path: '/my/numbers/:lottoNumberId', element: <NumberDetailPage /> },

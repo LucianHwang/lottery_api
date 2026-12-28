@@ -70,7 +70,7 @@ export function AppLayout() {
           <Link
             key={tab.to}
             to={tab.to}
-            aria-current={pathname === tab.to ? 'page' : undefined}
+            aria-current={pathname === tab.to ? 'page' : pathname.startsWith(tab.section) ? 'true' : undefined}
             className={`flex h-[58px] flex-col items-center justify-center gap-0.5 text-[13px] ${
               pathname.startsWith(tab.section) ? 'font-bold text-brand' : 'font-medium text-sub'
             }`}

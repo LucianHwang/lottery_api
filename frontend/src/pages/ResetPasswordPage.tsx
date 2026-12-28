@@ -1,11 +1,12 @@
 import { useState, type SubmitEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { checkNewPassword, checkPasswordAgain } from '../features/member/validation.ts'
 import { useSession } from '../shared/auth/session.ts'
 import { openedFromRecoveryLink, supabase } from '../shared/auth/supabase.ts'
 import { focusFirstError } from '../shared/lib/focusFirstError.ts'
 import { BackLink } from '../shared/ui/BackLink.tsx'
 import { FormLayout } from '../shared/ui/FormLayout.tsx'
+import { PrimaryLink } from '../shared/ui/PrimaryLink.tsx'
 import { SubmitButton } from '../shared/ui/SubmitButton.tsx'
 import { TextField } from '../shared/ui/TextField.tsx'
 
@@ -28,13 +29,9 @@ export function ResetPasswordPage() {
         description="링크가 만료됐거나 이미 사용한 링크예요."
         back={<BackLink to="/login" />}
       >
-        <Link
-          to="/forgot-password"
-          replace
-          className="mt-6 flex h-[52px] items-center justify-center rounded-xl bg-brand text-[17px] font-semibold text-white"
-        >
+        <PrimaryLink to="/forgot-password" replace className="mt-6">
           메일 다시 받기
-        </Link>
+        </PrimaryLink>
       </FormLayout>
     )
   }

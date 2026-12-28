@@ -1,27 +1,29 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { isFull, useMyNumbers, type MyNumber } from '../features/numbers/api.ts'
+import { isFull, useMyNumbers, useUpcomingDraws, type MyNumber } from '../features/numbers/api.ts'
 import { LimitDialog } from '../features/numbers/LimitDialog.tsx'
-import { drawLabel } from '../features/numbers/drawLabel.ts'
+import { drawLabel, shortDrawLabel } from '../features/numbers/drawLabel.ts'
 import { useResultDraws } from '../features/results/api.ts'
 import { resultLabel, summaryLabel } from '../features/results/resultLabel.ts'
 import { formatMonthDay } from '../shared/lib/format.ts'
 import { ChevronIcon } from '../shared/ui/ChevronIcon.tsx'
 import { LottoBalls } from '../shared/ui/LottoBalls.tsx'
-import { Message } from '../shared/ui/Message.tsx'
+import { LoadError } from '../shared/ui/LoadError.tsx'
 import { OutlineButton } from '../shared/ui/OutlineButton.tsx'
-
-const ADD_BUTTON = 'flex items-center justify-center rounded-xl bg-brand font-semibold text-white'
+import { PrimaryLink } from '../shared/ui/PrimaryLink.tsx'
 
 export function MyNumbersPage() {
-  const { data: numbers, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useMyNumbers()
+  const { data: numbers, isError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useMyNumbers()
   const [limitOpen, setLimitOpen] = useState(false)
 
   return (
     <>
       <title>내 번호 | LottoMate</title>
       <header className="flex min-h-[76px] items-center justify-between px-5 pt-5 pb-3">
-        <h1 className="text-[28px] leading-[1.3] font-bold">내 번호</h1>
+        <div>
+          <h1 className="text-[28px] leading-[1.3] font-bold">내 번호</h1>
+          {numbers && numbers.length > 0 && <NextDraw />}
+        </div>
         {numbers && numbers.length > 0 && (
           <AddButton full={isFull(numbers)} onFull={() => setLimitOpen(true)} />
         )}
@@ -32,9 +34,7 @@ export function MyNumbersPage() {
           <NumberList numbers={numbers} />
         </>
       ) : isError ? (
-        <Message title="번호를 불러오지 못했어요" description="인터넷 연결을 확인하고 다시 시도해 주세요.">
-          <OutlineButton onClick={() => refetch()}>다시 시도</OutlineButton>
-        </Message>
+        <LoadError heading="h2" title="번호를 불러오지 못했어요" error={error} onRetry={refetch} />
       ) : (
         <ListSkeleton />
       )}
@@ -50,8 +50,15 @@ export function MyNumbersPage() {
   )
 }
 
+/** 저장한 번호를 다음에 언제 확인하는지. 받지 못하면 비워 둔다. */
+function NextDraw() {
+  const next = useUpcomingDraws().data?.[0]
+  if (!next) return null
+  return <p className="text-[15px] text-sub">다음 추첨 {shortDrawLabel(next)}</p>
+}
+
 function AddButton({ full, onFull }: { full: boolean; onFull: () => void }) {
-  const className = `${ADD_BUTTON} h-11 px-4`
+  const className = 'flex h-11 shrink-0 items-center justify-center rounded-xl bg-brand px-4 font-semibold text-white'
   if (full) {
     return (
       <button type="button" onClick={onFull} className={className}>
@@ -131,7 +138,9 @@ function LatestResultLink() {
     >
       <span>
         <span className="block font-semibold">{latest.drawNo}회 당첨 결과</span>
-        <span className="block text-[15px] text-sub">{summaryLabel(latest)}</span>
+        <span className={`block text-[15px] ${latest.wonCount > 0 ? 'font-bold text-brand' : 'text-sub'}`}>
+          {summaryLabel(latest)}
+        </span>
       </span>
       <ChevronIcon className="-rotate-90" />
     </Link>
@@ -149,14 +158,12 @@ function Empty() {
     <div className="flex flex-1 flex-col items-center justify-center px-5 pb-10 text-center">
       <div aria-hidden className="mb-5 flex gap-1.5">
         {Array.from({ length: 6 }, (_, index) => (
-          <span key={index} className="size-8 rounded-full border-2 border-dashed border-outline" />
+          <span key={index} className="size-8 rounded-full border-2 border-dashed border-field" />
         ))}
       </div>
       <h2 className="text-xl font-bold">아직 저장한 번호가 없어요</h2>
-      <p className="mt-1 mb-5 text-sub">번호를 저장하고 매주 당첨 결과를 확인해 보세요.</p>
-      <Link to="/my/numbers/new" className={`${ADD_BUTTON} h-[52px] px-7 text-[17px]`}>
-        번호 추가
-      </Link>
+      <p className="mt-1 mb-5 text-balance text-sub">번호를 저장하고 매주 당첨 결과를 확인해 보세요.</p>
+      <PrimaryLink to="/my/numbers/new">번호 추가</PrimaryLink>
     </div>
   )
 }

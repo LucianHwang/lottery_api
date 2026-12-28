@@ -17,6 +17,7 @@ export function useDraws() {
     initialPageParam: 0,
     getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.page + 1 : undefined),
     select: (data) => data.pages.flatMap((page) => page.content),
+    retry: 1,
   })
 }
 

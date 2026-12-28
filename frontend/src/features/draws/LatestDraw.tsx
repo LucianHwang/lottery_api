@@ -1,8 +1,8 @@
 import { useId, useState } from 'react'
-import { Link } from 'react-router'
 import { formatDate } from '../../shared/lib/format.ts'
 import { ChevronIcon } from '../../shared/ui/ChevronIcon.tsx'
 import { LottoBalls } from '../../shared/ui/LottoBalls.tsx'
+import { PrimaryLink } from '../../shared/ui/PrimaryLink.tsx'
 import type { Draw } from './api.ts'
 import { DrawDetails } from './DrawDetails.tsx'
 
@@ -33,12 +33,7 @@ export function LatestDraw({ draw }: { draw: Draw }) {
           </div>
           <LottoBalls numbers={draw.numbers} bonusNumber={draw.bonusNumber} size="large" />
         </div>
-        <Link
-          to="/my/results"
-          className="flex h-[52px] items-center justify-center rounded-xl bg-brand text-[17px] font-semibold text-white"
-        >
-          내 번호 확인
-        </Link>
+        <PrimaryLink to="/my/results">내 번호 확인</PrimaryLink>
       </div>
       <div id={panelId} hidden={!open}>
         <DrawDetails draw={draw} />

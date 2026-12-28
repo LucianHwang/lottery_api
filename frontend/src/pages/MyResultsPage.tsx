@@ -1,17 +1,20 @@
 import { Link, useSearchParams } from 'react-router'
-import { useUpcomingDraws } from '../features/numbers/api.ts'
-import { drawLabel } from '../features/numbers/drawLabel.ts'
+import { useMyNumbers, useUpcomingDraws } from '../features/numbers/api.ts'
+import { drawLabel, shortDrawLabel } from '../features/numbers/drawLabel.ts'
+import { afterTax } from '../features/draws/afterTax.ts'
 import { useDrawResults, useResultDraws, type DrawResults, type ResultDraw } from '../features/results/api.ts'
 import { ResultItem } from '../features/results/ResultItem.tsx'
 import { summaryLabel } from '../features/results/resultLabel.ts'
-import { formatMonthDay, formatNumber } from '../shared/lib/format.ts'
+import { formatNumber } from '../shared/lib/format.ts'
 import { ChevronIcon } from '../shared/ui/ChevronIcon.tsx'
 import { LottoBalls } from '../shared/ui/LottoBalls.tsx'
-import { Message } from '../shared/ui/Message.tsx'
-import { OutlineButton } from '../shared/ui/OutlineButton.tsx'
+import { LoadError } from '../shared/ui/LoadError.tsx'
+import { PrimaryLink } from '../shared/ui/PrimaryLink.tsx'
+
+const LOAD_FAILED = '결과를 불러오지 못했어요'
 
 export function MyResultsPage() {
-  const { data: draws, isError, refetch } = useResultDraws()
+  const { data: draws, isError, error, refetch } = useResultDraws()
 
   return (
     <>
@@ -26,7 +29,7 @@ export function MyResultsPage() {
           <Empty />
         )
       ) : isError ? (
-        <LoadError onRetry={refetch} />
+        <LoadError heading="h2" title={LOAD_FAILED} error={error} onRetry={refetch} />
       ) : (
         <div className="px-5">
           <div className="h-[52px] rounded-xl bg-band motion-safe:animate-pulse" />
@@ -43,7 +46,7 @@ function Results({ draws }: { draws: ResultDraw[] }) {
   const requested = params.get('drawNo')
   const found = draws.find((draw) => String(draw.drawNo) === requested)
   const drawNo = (found ?? draws[0]).drawNo
-  const { data, isError, refetch } = useDrawResults(drawNo)
+  const { data, isError, error, refetch } = useDrawResults(drawNo)
 
   return (
     <>
@@ -70,7 +73,7 @@ function Results({ draws }: { draws: ResultDraw[] }) {
       {data ? (
         <DrawResult data={data} />
       ) : isError ? (
-        <LoadError onRetry={refetch} />
+        <LoadError heading="h2" title={LOAD_FAILED} error={error} onRetry={refetch} />
       ) : (
         <div className="px-5">
           <Skeleton />
@@ -83,13 +86,13 @@ function Results({ draws }: { draws: ResultDraw[] }) {
 function DrawResult({ data: { drawNo, numbers, bonusNumber, results } }: { data: DrawResults }) {
   const wonCount = results.filter(({ result }) => result.rank).length
   const total = results.reduce((sum, { result }) => sum + result.prizeAmount, 0)
+  const taxed = results.some(({ result }) => afterTax(result.prizeAmount) < result.prizeAmount)
   return (
     <>
       <div className="px-5 pt-4 pb-2">
         <LottoBalls numbers={numbers} bonusNumber={bonusNumber} size="large" />
         <Link
           to={`/draws/${drawNo}`}
-          state={{ backTo: `/my/results?drawNo=${drawNo}` }}
           className="mt-2 flex h-11 items-center justify-center text-[15px] font-medium text-brand"
         >
           당첨금과 당첨점 보기
@@ -98,13 +101,18 @@ function DrawResult({ data: { drawNo, numbers, bonusNumber, results } }: { data:
       <section aria-label="내 번호 결과" className="border-t-8 border-band">
         <div role="status" className="border-b border-line px-5 pt-[18px] pb-4">
           <h2 className="text-xl leading-[1.4] font-bold">{summaryLabel({ checkedCount: results.length, wonCount })}</h2>
-          <p className="mt-0.5 text-sub">
-            {wonCount > 0 ? `당첨금 ${formatNumber(total)}원` : `번호 ${results.length}개를 확인했어요`}
-          </p>
+          {wonCount > 0 ? (
+            <>
+              <p className="mt-0.5 text-[28px] leading-[1.3] font-bold text-brand">당첨금 {formatNumber(total)}원</p>
+              {taxed && <p className="mt-0.5 text-[15px] text-sub">세금을 떼기 전 금액이에요.</p>}
+            </>
+          ) : (
+            <p className="mt-0.5 text-sub">번호 {results.length}개를 확인했어요</p>
+          )}
         </div>
         <ul>
           {results.map(({ lottoNumberId, title, result }) => (
-            <ResultItem key={lottoNumberId} result={result}>
+            <ResultItem key={lottoNumberId} result={result} to={`/my/numbers/${lottoNumberId}`}>
               <span className="block truncate text-[17px] font-semibold">{title}</span>
             </ResultItem>
           ))}
@@ -115,29 +123,33 @@ function DrawResult({ data: { drawNo, numbers, bonusNumber, results } }: { data:
 }
 
 function Empty() {
+  const numbers = useMyNumbers()
   const next = useUpcomingDraws().data?.[0]
+  if (numbers.isPending) {
+    return (
+      <div className="px-5">
+        <Skeleton />
+      </div>
+    )
+  }
+
+  // 번호를 받지 못했으면 있는지 알 수 없으므로 번호 목록으로 보낸다.
+  const hasNumbers = numbers.data?.length !== 0
+  const draw = next ? shortDrawLabel(next) : '다음'
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-5 pb-10 text-center">
-      <h2 className="text-xl font-bold">아직 확인한 결과가 없어요</h2>
-      <p className="mt-1 mb-5 text-sub">
-        {next ? `${next.drawNo}회 ` : ''}추첨이 끝나면 저장한 번호의 결과를 여기에서 볼 수 있어요.
-        {next && ` 추첨은 ${formatMonthDay(next.drawDate)}이에요.`}
+      <h2 className="text-xl font-bold">{hasNumbers ? '아직 확인한 결과가 없어요' : '아직 저장한 번호가 없어요'}</h2>
+      <p className="mt-1 mb-5 text-balance text-sub">
+        {hasNumbers
+          ? `${draw} 추첨이 끝나면 저장한 번호의 결과를 여기에서 볼 수 있어요.`
+          : `번호를 저장하면 ${draw} 추첨부터 당첨 결과를 확인해 드려요.`}
       </p>
-      <Link
-        to="/my/numbers"
-        className="flex h-[52px] items-center justify-center rounded-xl bg-brand px-7 text-[17px] font-semibold text-white"
-      >
-        내 번호 보기
-      </Link>
+      {hasNumbers ? (
+        <PrimaryLink to="/my/numbers">내 번호 보기</PrimaryLink>
+      ) : (
+        <PrimaryLink to="/my/numbers/new">번호 추가</PrimaryLink>
+      )}
     </div>
-  )
-}
-
-function LoadError({ onRetry }: { onRetry: () => unknown }) {
-  return (
-    <Message title="결과를 불러오지 못했어요" description="인터넷 연결을 확인하고 다시 시도해 주세요.">
-      <OutlineButton onClick={() => onRetry()}>다시 시도</OutlineButton>
-    </Message>
   )
 }
 

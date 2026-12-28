@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type KeyboardEvent } from 'react'
 import type { Draw } from './api.ts'
 import { PrizeTable } from './PrizeTable.tsx'
 import { WinningStores } from './WinningStores.tsx'
@@ -23,6 +23,15 @@ export function DrawDetails({ draw }: { draw: Draw }) {
     )
   }
 
+  /** 탭 묶음에는 Tab 키로 한 번만 들어오고, 그 안에서는 좌우 화살표로 옮긴다. 탭이 두 개라 어느 쪽이든 반대 탭이다. */
+  function handleKeyDown(event: KeyboardEvent) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    const next: TabKey = tab === 'prizes' ? 'stores' : 'prizes'
+    setTab(next)
+    document.getElementById(`${id}-${next}-tab`)?.focus()
+  }
+
   // 안 보이는 탭도 없애지 않고 숨기기만 해서, 고른 등수와 지역이 탭을 오가도 남아 있다.
   return (
     <>
@@ -35,6 +44,8 @@ export function DrawDetails({ draw }: { draw: Draw }) {
             id={`${id}-${key}-tab`}
             aria-selected={tab === key}
             aria-controls={`${id}-${key}`}
+            tabIndex={tab === key ? 0 : -1}
+            onKeyDown={handleKeyDown}
             onClick={() => setTab(key)}
             className={`-mb-px h-12 border-b-3 text-[17px] -outline-offset-3 ${
               tab === key ? 'border-brand font-bold text-brand' : 'border-transparent font-medium text-sub'

@@ -1,8 +1,41 @@
-import { Link, type LinkProps } from 'react-router'
+import type { MouseEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { previousScreen } from '../lib/screenHistory.ts'
 
-export function BackLink(props: LinkProps) {
+type Props = {
+  /** 돌아갈 화면 */
+  to: string
+  /** 여기에서 왔다면 `to` 대신 돌아갈 화면 */
+  from?: string[]
+  state?: unknown
+}
+
+/**
+ * 왼쪽 위의 뒤로 가기. 바로 앞이 돌아갈 화면이면 브라우저의 뒤로 가기를 써서 보던 위치를 지킨다.
+ * 주소를 직접 열었거나 다른 화면에서 왔으면 `to`를 새로 연다.
+ */
+export function BackLink({ to, from = [], state }: Props) {
+  const navigate = useNavigate()
+
+  function handleClick(event: MouseEvent) {
+    // 새 탭으로 열기는 링크의 원래 동작에 맡긴다.
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return
+    const previous = previousScreen()
+    if (previous === undefined || ![to, ...from].includes(previous)) return
+    event.preventDefault()
+    navigate(-1)
+  }
+
   return (
-    <Link aria-label="뒤로" replace className="flex size-11 items-center justify-center" {...props}>
+    // 화살표가 본문의 왼쪽 선에 맞도록 버튼을 살짝 당긴다.
+    <Link
+      to={to}
+      state={state}
+      replace
+      aria-label="뒤로"
+      onClick={handleClick}
+      className="-ml-[5px] flex size-11 items-center justify-center"
+    >
       <svg
         aria-hidden
         width="24"

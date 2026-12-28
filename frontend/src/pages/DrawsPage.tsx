@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useDraws } from '../features/draws/api.ts'
 import { LatestDraw } from '../features/draws/LatestDraw.tsx'
 import { PastDrawItem } from '../features/draws/PastDrawItem.tsx'
+import { LoadError } from '../shared/ui/LoadError.tsx'
 import { Message } from '../shared/ui/Message.tsx'
 import { OutlineButton } from '../shared/ui/OutlineButton.tsx'
 
@@ -10,6 +11,7 @@ export function DrawsPage() {
     data: draws,
     isPending,
     isError,
+    error,
     refetch,
     hasNextPage,
     fetchNextPage,
@@ -21,13 +23,7 @@ export function DrawsPage() {
   if (isPending) return <DrawsSkeleton />
 
   // 이미 받은 회차가 있으면 뒤쪽 요청이 실패해도 화면은 그대로 보여준다.
-  if (isError && !draws) {
-    return (
-      <Message title="당첨번호를 불러오지 못했어요" description="인터넷 연결을 확인하고 다시 시도해 주세요.">
-        <OutlineButton onClick={() => refetch()}>다시 시도</OutlineButton>
-      </Message>
-    )
-  }
+  if (isError && !draws) return <LoadError title="당첨번호를 불러오지 못했어요" error={error} onRetry={refetch} />
 
   const [latest, ...past] = draws
   if (!latest) return <Message title="아직 저장된 회차가 없어요" description="추첨 결과가 들어오면 여기에 보여드릴게요." />

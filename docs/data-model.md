@@ -64,6 +64,8 @@
 | updated_at | TIMESTAMPTZ | Y | 수정 시각 |
 | deleted_at | TIMESTAMPTZ | N | 탈퇴 시각 |
 
+**[변경]** 탈퇴해도 닉네임, 저장한 번호, 결과는 남긴다. 탈퇴한 회원의 번호는 매주 결과를 계산할 때 뺀다.
+
 ```sql
 CREATE TABLE members (
     id UUID PRIMARY KEY,

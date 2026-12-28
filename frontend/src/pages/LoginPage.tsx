@@ -10,6 +10,7 @@ import { supabase } from '../shared/auth/supabase.ts'
 import { focusFirstError } from '../shared/lib/focusFirstError.ts'
 import { BackLink } from '../shared/ui/BackLink.tsx'
 import { FormLayout } from '../shared/ui/FormLayout.tsx'
+import { OutlineLink } from '../shared/ui/OutlineLink.tsx'
 import { SubmitButton } from '../shared/ui/SubmitButton.tsx'
 import { TextField } from '../shared/ui/TextField.tsx'
 
@@ -91,13 +92,9 @@ export function LoginPage() {
         )}
         <div className="mt-2 flex flex-col gap-2.5">
           <SubmitButton pending={pending || checkingMember}>로그인</SubmitButton>
-          <Link
-            to="/signup"
-            state={state}
-            className="flex h-[52px] items-center justify-center rounded-xl border border-outline text-[17px] font-semibold"
-          >
+          <OutlineLink large to="/signup" state={state}>
             회원가입
-          </Link>
+          </OutlineLink>
           <Link
             to="/forgot-password"
             state={state}

@@ -97,7 +97,7 @@ function NumberRows({ numbers }: { numbers: MyNumber[] }) {
     <ul>
       {numbers.map((number) => (
         <li key={number.id} className="border-b border-line">
-          <Link to={`/my/numbers/${number.id}`} className="flex items-center justify-between gap-3 px-5 py-4">
+          <Link to={`/my/numbers/${number.id}`} className="flex items-center justify-between gap-3 px-5 py-4 -outline-offset-3">
             <span className="flex min-w-0 flex-col gap-2.5">
               <span>
                 <span className="block truncate text-[17px] font-semibold">{number.title}</span>

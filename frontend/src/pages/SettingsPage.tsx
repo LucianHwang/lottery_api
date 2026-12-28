@@ -23,7 +23,7 @@ export function SettingsPage() {
       </header>
       <ul>
         <li className="border-b border-line">
-          <Link to="/settings/profile" className="flex items-center justify-between gap-3 px-5 py-4">
+          <Link to="/settings/profile" className="flex items-center justify-between gap-3 px-5 py-4 -outline-offset-3">
             <span className="min-w-0">
               <span className="block text-[17px] font-semibold">내 정보</span>
               <span className="block truncate text-[15px] text-sub">{me.nickname}</span>
@@ -35,7 +35,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full px-5 py-4 text-left text-[17px] font-semibold"
+            className="w-full px-5 py-4 text-left text-[17px] font-semibold -outline-offset-3"
           >
             로그아웃
           </button>
@@ -43,7 +43,7 @@ export function SettingsPage() {
         <li className="border-b border-line">
           <Link
             to="/settings/withdrawal"
-            className="flex items-center justify-between gap-3 px-5 py-4 text-[17px] font-semibold text-sub"
+            className="flex items-center justify-between gap-3 px-5 py-4 text-[17px] font-semibold text-sub -outline-offset-3"
           >
             회원 탈퇴
             <ChevronIcon className="-rotate-90" />

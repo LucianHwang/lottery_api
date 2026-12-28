@@ -69,7 +69,7 @@ export function WinningStores({ draw, enabled }: WinningStoresProps) {
               setRegion(event.target.value)
               setShowAll(false)
             }}
-            className="h-11 w-full cursor-pointer appearance-none rounded-[10px] border border-outline bg-white pr-8 pl-3 max-[359px]:pr-6 max-[359px]:pl-2"
+            className="h-11 w-full cursor-pointer appearance-none rounded-[10px] border border-field bg-white pr-8 pl-3 max-[359px]:pr-6 max-[359px]:pl-2"
           >
             <option value="">전체 지역</option>
             {regionsOf(stores).map((name) => (

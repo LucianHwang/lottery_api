@@ -8,6 +8,7 @@ import { hasCode } from '../shared/api/client.ts'
 import { formatTimestampDate } from '../shared/lib/format.ts'
 import { BackLink } from '../shared/ui/BackLink.tsx'
 import { Dialog } from '../shared/ui/Dialog.tsx'
+import { FilledButton } from '../shared/ui/FilledButton.tsx'
 import { FormLayout } from '../shared/ui/FormLayout.tsx'
 import { LottoBalls } from '../shared/ui/LottoBalls.tsx'
 import { OutlineButton } from '../shared/ui/OutlineButton.tsx'
@@ -49,7 +50,7 @@ export function NumberDetailPage() {
       back={<BackLink to={LIST} from={['/my/results']} />}
       footer={
         <div className="grid grid-cols-2 gap-2.5">
-          <OutlineButton className="h-[52px] text-[17px]" onClick={openDialog}>
+          <OutlineButton large onClick={openDialog}>
             삭제
           </OutlineButton>
           <PrimaryLink to={`${LIST}/${id}/edit`} replace>
@@ -76,17 +77,12 @@ export function NumberDetailPage() {
         description="지난 당첨 결과도 함께 사라지고, 되돌릴 수 없어요."
         error={remove.isError ? '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.' : undefined}
       >
-        <OutlineButton className="h-[52px] text-[17px]" onClick={() => setAsking(false)}>
+        <OutlineButton large onClick={() => setAsking(false)}>
           취소
         </OutlineButton>
-        <button
-          type="button"
-          disabled={remove.isPending}
-          onClick={handleDelete}
-          className="h-[52px] rounded-xl bg-error text-[17px] font-semibold text-white disabled:opacity-60"
-        >
+        <FilledButton danger disabled={remove.isPending} onClick={handleDelete}>
           삭제
-        </button>
+        </FilledButton>
       </Dialog>
       <Toast />
     </FormLayout>

@@ -26,7 +26,7 @@ export function PastDrawItem({ draw, open, onToggle }: PastDrawItemProps) {
       >
         <span className="flex flex-col gap-2">
           <span className="flex items-baseline gap-2.5">
-            <span className="text-lg font-semibold">{draw.drawNo}회</span>
+            <span className="text-[17px] font-semibold">{draw.drawNo}회</span>
             <span className="text-[15px] text-sub">{formatDate(draw.drawDate)}</span>
           </span>
           <LottoBalls numbers={draw.numbers} bonusNumber={draw.bonusNumber} size="small" />

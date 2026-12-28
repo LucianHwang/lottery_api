@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { isDrawn, useDraw, type Draw } from '../features/draws/api.ts'
 import { DrawDetails } from '../features/draws/DrawDetails.tsx'
 import { ApiError } from '../shared/api/client.ts'
@@ -7,6 +7,7 @@ import { BackLink } from '../shared/ui/BackLink.tsx'
 import { LottoBalls } from '../shared/ui/LottoBalls.tsx'
 import { LoadError } from '../shared/ui/LoadError.tsx'
 import { Message } from '../shared/ui/Message.tsx'
+import { OutlineLink } from '../shared/ui/OutlineLink.tsx'
 import { PrimaryLink } from '../shared/ui/PrimaryLink.tsx'
 
 /** 회차 하나. 내 당첨 결과에서 넘어오거나 주소로 바로 연다. */
@@ -36,7 +37,7 @@ function DrawContent({ drawNo }: { drawNo: number }) {
         title={`${draw.drawNo}회는 아직 추첨 전이에요`}
         description={`${formatDate(draw.drawDate)} 토요일에 추첨해요.`}
       >
-        <LatestDrawLink />
+        <OutlineLink to="/draws">최신 회차 보기</OutlineLink>
       </Message>
     )
   }
@@ -73,15 +74,7 @@ function NotFound() {
       title="회차 정보가 없어요"
       description="1000회부터 볼 수 있어요. 방금 추첨한 회차라면 잠시 후 다시 확인해 주세요."
     >
-      <LatestDrawLink />
+      <OutlineLink to="/draws">최신 회차 보기</OutlineLink>
     </Message>
-  )
-}
-
-function LatestDrawLink() {
-  return (
-    <Link to="/draws" className="flex h-[50px] items-center rounded-xl border border-outline px-6 font-semibold">
-      최신 회차 보기
-    </Link>
   )
 }

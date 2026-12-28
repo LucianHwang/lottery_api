@@ -1,5 +1,6 @@
 import { useBeforeUnload, useBlocker } from 'react-router'
 import { Dialog } from '../../shared/ui/Dialog.tsx'
+import { FilledButton } from '../../shared/ui/FilledButton.tsx'
 import { OutlineButton } from '../../shared/ui/OutlineButton.tsx'
 
 /** 저장하지 않은 내용이 있을 때 화면을 떠나려 하면 먼저 물어본다. 브라우저의 뒤로 가기와 새로고침도 막는다. */
@@ -19,19 +20,12 @@ export function LeaveDialog({ shouldAsk }: { shouldAsk: () => boolean }) {
       title="저장하지 않고 나갈까요?"
       description="고른 번호와 입력한 내용이 사라져요."
     >
-      <OutlineButton
-        className="h-[52px] text-[17px]"
-        onClick={() => blocker.state === 'blocked' && blocker.reset()}
-      >
+      <OutlineButton large onClick={() => blocker.state === 'blocked' && blocker.reset()}>
         계속 입력
       </OutlineButton>
-      <button
-        type="button"
-        onClick={() => blocker.state === 'blocked' && blocker.proceed()}
-        className="h-[52px] rounded-xl bg-error text-[17px] font-semibold text-white"
-      >
+      <FilledButton danger onClick={() => blocker.state === 'blocked' && blocker.proceed()}>
         나가기
-      </button>
+      </FilledButton>
     </Dialog>
   )
 }

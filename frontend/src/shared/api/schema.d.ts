@@ -75,7 +75,11 @@ export interface paths {
         get: operations["getMe"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * 회원 탈퇴
+         * @description 탈퇴 처리하고 Supabase 계정을 삭제한다. 화면에서 비밀번호를 다시 확인한 뒤 부른다.
+         */
+        delete: operations["withdraw"];
         options?: never;
         head?: never;
         /**
@@ -672,6 +676,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMemberResponse"];
+                };
+            };
+        };
+    };
+    withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };

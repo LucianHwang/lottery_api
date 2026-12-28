@@ -34,6 +34,11 @@ export function SettingsPage() {
             로그아웃
           </button>
         </li>
+        <li className="border-b border-line">
+          <Link to="/settings/withdrawal" className="block px-5 py-4 text-[17px] font-semibold text-sub">
+            회원 탈퇴
+          </Link>
+        </li>
       </ul>
     </>
   )

@@ -11,6 +11,7 @@ import { ProfilePage } from './pages/ProfilePage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { SignupCompletePage } from './pages/SignupCompletePage.tsx'
 import { SignupPage } from './pages/SignupPage.tsx'
+import { WithdrawalPage } from './pages/WithdrawalPage.tsx'
 import { AppLayout } from './shared/ui/AppLayout.tsx'
 import { RootLayout } from './shared/ui/RootLayout.tsx'
 
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
           { path: '/my/numbers/:lottoNumberId', element: <NumberDetailPage /> },
           { path: '/my/numbers/:lottoNumberId/edit', element: <NumberEditPage /> },
           { path: '/settings/profile', element: <ProfilePage /> },
+          { path: '/settings/withdrawal', element: <WithdrawalPage /> },
         ],
       },
       { path: '/login', element: <LoginPage /> },

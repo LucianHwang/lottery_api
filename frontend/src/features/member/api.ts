@@ -33,6 +33,16 @@ export function useUpdateMe() {
   })
 }
 
+/** 탈퇴 처리하고 로그인 계정까지 삭제한다. 부르기 전에 비밀번호로 본인인지 확인한다. */
+export async function withdrawMember(): Promise<void> {
+  try {
+    await authedRequest<null>('/members/me', { method: 'DELETE' })
+  } catch (error) {
+    // 탈퇴는 됐는데 응답을 받지 못해 다시 누른 경우
+    if (!hasCode(error, 'AUTH_WITHDRAWN_USER')) throw error
+  }
+}
+
 export async function registerMember(request: MemberCreateRequest): Promise<Member> {
   try {
     return await authedRequest<Member>('/members', { method: 'POST', body: request })

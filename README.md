@@ -41,6 +41,15 @@
 | http://localhost:8080/swagger-ui.html | API 문서 |
 | http://localhost:8080/actuator/health | 백엔드 상태 |
 
+### 한 번에 켜고 끄기 (Windows)
+
+위의 1번을 마쳤으면 탐색기에서 더블클릭해 켜고 끌 수 있다.
+
+| 파일 | 하는 일 |
+|---|---|
+| `start-dev.bat` | 백엔드와 프론트엔드를 각각 새 창으로 켜고, 준비될 때까지 기다린다. 이미 켜져 있으면 건너뛴다 |
+| `stop-dev.bat` | 이 폴더에서 켠 두 서버를 끈다. 시험용 Docker DB는 끄지 않는다 |
+
 ### 시험용 Docker DB
 
 개발용 Supabase DB는 여러 PC가 함께 쓴다. 테이블을 바꾸는 작업은 Docker DB에서 먼저 확인한다. `backend/.env`의 이름을 잠시 바꾸고 백엔드를 켜면 Docker DB에 접속한다.

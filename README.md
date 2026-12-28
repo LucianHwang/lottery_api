@@ -41,14 +41,18 @@
 | http://localhost:8080/swagger-ui.html | API 문서 |
 | http://localhost:8080/actuator/health | 백엔드 상태 |
 
-### 한 번에 켜고 끄기 (Windows)
+### 한 번에 켜고 끄기
 
-위의 1번을 마쳤으면 탐색기에서 더블클릭해 켜고 끌 수 있다.
+위의 1번을 마쳤으면 파일 하나로 켜고 끌 수 있다. Windows에서는 탐색기에서 더블클릭하고, Mac에서는 터미널에서 실행한다.
 
-| 파일 | 하는 일 |
-|---|---|
-| `start-dev.bat` | 백엔드와 프론트엔드를 각각 새 창으로 켜고, 준비될 때까지 기다린다. 이미 켜져 있으면 건너뛴다 |
-| `stop-dev.bat` | 이 폴더에서 켠 두 서버를 끈다. 시험용 Docker DB는 끄지 않는다 |
+| | Windows | Mac |
+|---|---|---|
+| 켜기 | `start-dev.bat` | `./start-dev.sh` |
+| 끄기 | `stop-dev.bat` | `./stop-dev.sh` |
+
+* 켤 때는 준비될 때까지 기다리고, 이미 쓰고 있는 포트면 건너뛴다.
+* 끌 때는 이 폴더에서 켠 두 서버만 끈다. 시험용 Docker DB는 끄지 않는다.
+* 서버 로그는 Windows에서는 새로 열린 창에, Mac에서는 `/tmp/lottomate-backend.log`와 `/tmp/lottomate-frontend.log`에 나온다.
 
 ### 시험용 Docker DB
 

@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireMember } from './features/member/RequireMember.tsx'
 import { DrawDetailPage } from './pages/DrawDetailPage.tsx'
 import { DrawsPage } from './pages/DrawsPage.tsx'
+import { LandingPage } from './pages/LandingPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { MyNumbersPage } from './pages/MyNumbersPage.tsx'
 import { MyResultsPage } from './pages/MyResultsPage.tsx'
@@ -12,6 +13,7 @@ import { ProfilePage } from './pages/ProfilePage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { SignupCompletePage } from './pages/SignupCompletePage.tsx'
 import { SignupPage } from './pages/SignupPage.tsx'
+import { StartPage } from './pages/StartPage.tsx'
 import { WithdrawalPage } from './pages/WithdrawalPage.tsx'
 import { AppLayout } from './shared/ui/AppLayout.tsx'
 import { RootLayout } from './shared/ui/RootLayout.tsx'
@@ -21,10 +23,11 @@ export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
+      { path: '/', element: <StartPage /> },
+      { path: '/landing', element: <LandingPage /> },
       {
         element: <AppLayout />,
         children: [
-          { path: '/', element: <Navigate to="/draws" replace /> },
           { path: '/draws', element: <DrawsPage /> },
           { path: '/draws/:drawNo', element: <DrawDetailPage /> },
           {

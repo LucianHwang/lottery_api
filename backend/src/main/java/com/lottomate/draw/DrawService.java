@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.lottomate.common.api.PageResponse;
 import com.lottomate.common.error.BusinessException;
 import com.lottomate.common.error.ErrorCode;
+import com.lottomate.draw.dto.DrawDetailResponse;
 import com.lottomate.draw.dto.DrawResponse;
 import com.lottomate.draw.dto.UpcomingDrawResponse;
 import com.lottomate.draw.external.FetchedDraw;
@@ -44,8 +45,20 @@ public class DrawService {
     /** 추첨이 끝난 회차 중 가장 최근 회차 */
     public DrawResponse getLatest() {
         return lottoDrawRepository.findFirstByDrawStatusOrderByDrawNoDesc(DrawStatus.PRIZE_CONFIRMED)
-                .map(draw -> DrawResponse.from(draw, !findDrawNosWithStores(List.of(draw)).isEmpty()))
+                .map(this::toResponse)
                 .orElseThrow(() -> new BusinessException(ErrorCode.DRAW_NOT_FOUND));
+    }
+
+    /** 회차 하나. 아직 추첨하지 않은 회차면 번호와 당첨금 없이 추첨일만 돌려준다. */
+    public DrawDetailResponse getDraw(int drawNo) {
+        Optional<LottoDraw> stored = findAll(List.of(drawNo)).stream().findFirst();
+        if (stored.isPresent()) {
+            return DrawDetailResponse.from(toResponse(stored.get()));
+        }
+        if (drawNo < DrawCalendar.nextDrawNo(LocalDateTime.now(clock))) {
+            throw new BusinessException(ErrorCode.DRAW_NOT_FOUND);
+        }
+        return DrawDetailResponse.notDrawn(drawNo, DrawCalendar.drawDateOf(drawNo));
     }
 
     /** 추첨이 끝난 회차 목록. 최신 회차부터 돌려준다. */
@@ -62,6 +75,10 @@ public class DrawService {
         return IntStream.range(nextDrawNo, nextDrawNo + UPCOMING_DRAWS)
                 .mapToObj(drawNo -> new UpcomingDrawResponse(drawNo, DrawCalendar.drawDateOf(drawNo)))
                 .toList();
+    }
+
+    private DrawResponse toResponse(LottoDraw draw) {
+        return DrawResponse.from(draw, !findDrawNosWithStores(List.of(draw)).isEmpty());
     }
 
     /** 회차마다 묻지 않고 한 번에 조회한다. */

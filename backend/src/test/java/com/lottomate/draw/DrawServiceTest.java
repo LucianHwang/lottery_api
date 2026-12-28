@@ -1,6 +1,7 @@
 package com.lottomate.draw;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
@@ -15,9 +16,14 @@ import java.util.Set;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageImpl;
 
+import com.lottomate.common.error.BusinessException;
+import com.lottomate.common.error.ErrorCode;
+import com.lottomate.draw.dto.DrawDetailResponse;
 import com.lottomate.draw.dto.DrawResponse;
 import com.lottomate.draw.dto.UpcomingDrawResponse;
 import com.lottomate.draw.external.FetchedDraw;
@@ -64,6 +70,41 @@ class DrawServiceTest {
         assertThat(service.getUpcoming()).extracting(UpcomingDrawResponse::drawNo)
                 .containsExactly(1257, 1258, 1259, 1260, 1261);
         assertThat(service.getUpcoming().get(0).drawDate()).isEqualTo(LocalDate.of(2027, 1, 2));
+    }
+
+    @Test
+    @DisplayName("저장된 회차는 당첨번호와 당첨점 여부를 함께 돌려준다")
+    void returnsStoredDraw() {
+        given(repository.findByDrawNoInAndDrawStatus(List.of(1100), DrawStatus.PRIZE_CONFIRMED))
+                .willReturn(List.of(draw(1100)));
+        given(winningStoreService.findDrawNosWithStores(List.of(1100))).willReturn(Set.of(1100));
+
+        DrawDetailResponse response = service.getDraw(1100);
+
+        assertThat(response.drawStatus()).isEqualTo(DrawStatus.PRIZE_CONFIRMED);
+        assertThat(response.numbers()).containsExactly(4, 14, 16, 23, 31, 45);
+        assertThat(response.prizes().rank1()).isEqualTo(2038660849L);
+        assertThat(response.hasWinningStores()).isTrue();
+    }
+
+    @Test
+    @DisplayName("추첨 전 회차는 번호 없이 추첨일만 돌려준다")
+    void returnsNotDrawn() {
+        DrawDetailResponse response = service.getDraw(1257);
+
+        assertThat(response.drawStatus()).isEqualTo(DrawStatus.NOT_DRAWN);
+        assertThat(response.drawDate()).isEqualTo(LocalDate.of(2027, 1, 2));
+        assertThat(response.numbers()).isNull();
+        assertThat(response.prizes()).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {999, 1256})
+    @DisplayName("추첨은 끝났지만 저장되지 않은 회차는 DRAW_NOT_FOUND를 반환한다")
+    void rejectsDrawNotStored(int drawNo) {
+        assertThatThrownBy(() -> service.getDraw(drawNo))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        ex -> assertThat(ex.errorCode()).isEqualTo(ErrorCode.DRAW_NOT_FOUND));
     }
 
     private static LottoDraw draw(int drawNo) {

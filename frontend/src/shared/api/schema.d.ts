@@ -169,6 +169,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/draws/{drawNo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 특정 회차 당첨번호
+         * @description 추첨 전 회차면 drawStatus가 NOT_DRAWN이고 번호와 당첨금이 없다.
+         */
+        get: operations["getDraw"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/draws/{drawNo}/my-results": {
         parameters: {
             query?: never;
@@ -467,6 +487,34 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
             hasNext: boolean;
+        };
+        ApiResponseDrawDetailResponse: {
+            success: boolean;
+            data: components["schemas"]["DrawDetailResponse"];
+            message?: string;
+        };
+        DrawDetailResponse: {
+            /** Format: int32 */
+            drawNo: number;
+            /** Format: date */
+            drawDate: string;
+            /** @enum {string} */
+            drawStatus: "PRIZE_CONFIRMED" | "NOT_DRAWN";
+            /** @description 추첨 전이면 없음 */
+            numbers?: number[];
+            /**
+             * Format: int32
+             * @description 추첨 전이면 없음
+             */
+            bonusNumber?: number;
+            /** @description 1~3등 한 명당 당첨금. 추첨 전이면 없음 */
+            prizes?: components["schemas"]["DrawPrizes"];
+            /** @description 1~3등 당첨자 수. 추첨 전이면 없음 */
+            winnerCounts?: components["schemas"]["DrawWinnerCounts"];
+            /** @description 저장된 당첨점이 있는지 */
+            hasWinningStores: boolean;
+            /** Format: date */
+            expiredDate?: string;
         };
         ApiResponseMyDrawResultsResponse: {
             success: boolean;
@@ -810,6 +858,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePageResponseDrawResponse"];
+                };
+            };
+        };
+    };
+    getDraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                drawNo: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDrawDetailResponse"];
                 };
             };
         };

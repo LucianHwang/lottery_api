@@ -3,12 +3,14 @@ package com.lottomate.draw;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.lottomate.common.api.ApiResponse;
 import com.lottomate.common.api.PageResponse;
+import com.lottomate.draw.dto.DrawDetailResponse;
 import com.lottomate.draw.dto.DrawResponse;
 import com.lottomate.draw.dto.UpcomingDrawResponse;
 
@@ -46,5 +48,11 @@ public class DrawController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return ApiResponse.ok(drawService.getDraws(page, size));
+    }
+
+    @Operation(summary = "특정 회차 당첨번호", description = "추첨 전 회차면 drawStatus가 NOT_DRAWN이고 번호와 당첨금이 없다.")
+    @GetMapping("/{drawNo}")
+    public ApiResponse<DrawDetailResponse> getDraw(@PathVariable @Min(1) int drawNo) {
+        return ApiResponse.ok(drawService.getDraw(drawNo));
     }
 }

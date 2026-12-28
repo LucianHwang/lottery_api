@@ -23,6 +23,7 @@ import com.lottomate.common.api.PageResponse;
 import com.lottomate.common.config.SecurityConfig;
 import com.lottomate.common.error.BusinessException;
 import com.lottomate.common.error.ErrorCode;
+import com.lottomate.draw.dto.DrawDetailResponse;
 import com.lottomate.draw.dto.DrawResponse;
 
 @WebMvcTest(DrawController.class)
@@ -96,6 +97,38 @@ class DrawControllerTest {
         mockMvc.perform(get("/api/v1/draws?page=abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("COMMON_INVALID_REQUEST"));
+    }
+
+    @Test
+    @DisplayName("로그인하지 않아도 회차 하나를 볼 수 있다")
+    void returnsDraw() throws Exception {
+        given(drawService.getDraw(1254)).willReturn(DrawDetailResponse.from(DRAW));
+
+        mockMvc.perform(get("/api/v1/draws/1254"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.drawStatus").value("PRIZE_CONFIRMED"))
+                .andExpect(jsonPath("$.data.numbers[0]").value(24))
+                .andExpect(jsonPath("$.data.winnerCounts.rank1").value(20));
+    }
+
+    @Test
+    @DisplayName("추첨 전 회차도 정상 응답으로 돌려준다")
+    void returnsNotDrawn() throws Exception {
+        given(drawService.getDraw(1257)).willReturn(DrawDetailResponse.notDrawn(1257, LocalDate.of(2027, 1, 2)));
+
+        mockMvc.perform(get("/api/v1/draws/1257"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.drawStatus").value("NOT_DRAWN"))
+                .andExpect(jsonPath("$.data.drawDate").value("2027-01-02"))
+                .andExpect(jsonPath("$.data.numbers").isEmpty());
+    }
+
+    @Test
+    @DisplayName("1보다 작은 회차는 COMMON_VALIDATION_ERROR를 반환한다")
+    void rejectsDrawNoBelowOne() throws Exception {
+        mockMvc.perform(get("/api/v1/draws/0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("COMMON_VALIDATION_ERROR"));
     }
 
     @Test

@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireMember } from './features/member/RequireMember.tsx'
+import { DrawDetailPage } from './pages/DrawDetailPage.tsx'
 import { DrawsPage } from './pages/DrawsPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { MyNumbersPage } from './pages/MyNumbersPage.tsx'
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/', element: <Navigate to="/draws" replace /> },
           { path: '/draws', element: <DrawsPage /> },
+          { path: '/draws/:drawNo', element: <DrawDetailPage /> },
           {
             element: <RequireMember />,
             children: [

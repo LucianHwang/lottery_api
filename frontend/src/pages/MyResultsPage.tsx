@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useUpcomingDraws } from '../features/numbers/api.ts'
 import { drawLabel } from '../features/numbers/drawLabel.ts'
 import { useDrawResults, useResultDraws, type DrawResults, type ResultDraw } from '../features/results/api.ts'
@@ -38,17 +37,26 @@ export function MyResultsPage() {
   )
 }
 
+/** 고른 회차를 주소(`?drawNo=`)에 두어, 다른 화면에서 회차를 정해 열거나 뒤로 돌아와도 그대로 보인다. */
 function Results({ draws }: { draws: ResultDraw[] }) {
-  const [drawNo, setDrawNo] = useState(draws[0].drawNo)
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('drawNo')
+  const found = draws.find((draw) => String(draw.drawNo) === requested)
+  const drawNo = (found ?? draws[0]).drawNo
   const { data, isError, refetch } = useDrawResults(drawNo)
 
   return (
     <>
+      {requested && !found && (
+        <p role="status" className="px-5 pb-3 text-[15px] text-sub">
+          그 회차에는 확인한 내 번호가 없어서 최신 결과를 보여드려요.
+        </p>
+      )}
       <div className="relative mx-5">
         <select
           aria-label="회차 고르기"
           value={drawNo}
-          onChange={(event) => setDrawNo(Number(event.target.value))}
+          onChange={(event) => setParams({ drawNo: event.target.value }, { replace: true, preventScrollReset: true })}
           className="h-[52px] w-full cursor-pointer appearance-none rounded-xl border border-field bg-white pr-11 pl-3.5"
         >
           {draws.map((draw) => (
@@ -72,13 +80,20 @@ function Results({ draws }: { draws: ResultDraw[] }) {
   )
 }
 
-function DrawResult({ data: { numbers, bonusNumber, results } }: { data: DrawResults }) {
+function DrawResult({ data: { drawNo, numbers, bonusNumber, results } }: { data: DrawResults }) {
   const wonCount = results.filter(({ result }) => result.rank).length
   const total = results.reduce((sum, { result }) => sum + result.prizeAmount, 0)
   return (
     <>
-      <div className="px-5 pt-4 pb-5">
+      <div className="px-5 pt-4 pb-2">
         <LottoBalls numbers={numbers} bonusNumber={bonusNumber} size="large" />
+        <Link
+          to={`/draws/${drawNo}`}
+          state={{ backTo: `/my/results?drawNo=${drawNo}` }}
+          className="mt-2 flex h-11 items-center justify-center text-[15px] font-medium text-brand"
+        >
+          당첨금과 당첨점 보기
+        </Link>
       </div>
       <section aria-label="내 번호 결과" className="border-t-8 border-band">
         <div role="status" className="border-b border-line px-5 pt-[18px] pb-4">

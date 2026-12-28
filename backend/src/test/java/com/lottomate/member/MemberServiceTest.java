@@ -79,6 +79,26 @@ class MemberServiceTest {
         assertError(() -> service.getActive(ID), expected);
     }
 
+    @Test
+    @DisplayName("이용 중인 회원의 닉네임을 바꾼다")
+    void updatesNickname() {
+        Member member = new Member(ID, "로또친구", OffsetDateTime.now());
+        given(repository.findById(ID)).willReturn(Optional.of(member));
+
+        assertThat(service.updateNickname(ID, "행운친구").getNickname()).isEqualTo("행운친구");
+    }
+
+    @Test
+    @DisplayName("탈퇴한 회원의 닉네임은 바꾸지 않는다")
+    void doesNotUpdateWithdrawnMember() {
+        Member member = new Member(ID, "로또친구", OffsetDateTime.now());
+        ReflectionTestUtils.setField(member, "status", MemberStatus.WITHDRAWN);
+        given(repository.findById(ID)).willReturn(Optional.of(member));
+
+        assertError(() -> service.updateNickname(ID, "행운친구"), ErrorCode.AUTH_WITHDRAWN_USER);
+        assertThat(member.getNickname()).isEqualTo("로또친구");
+    }
+
     private static void assertError(ThrowingCallable call, ErrorCode expected) {
         assertThatThrownBy(call).isInstanceOfSatisfying(BusinessException.class,
                 ex -> assertThat(ex.errorCode()).isEqualTo(expected));

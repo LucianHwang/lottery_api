@@ -6,6 +6,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -83,10 +84,38 @@ class MemberControllerTest {
     }
 
     @Test
+    @DisplayName("토큰의 회원 닉네임을 바꾸고, 앞뒤 공백은 뺀다")
+    void updatesNickname() throws Exception {
+        given(memberService.updateNickname(ID, "행운친구"))
+                .willReturn(new Member(ID, "행운친구", OffsetDateTime.now()));
+
+        mockMvc.perform(patch("/api/v1/members/me").with(login()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\": \" 행운친구 \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.email").value("user@example.com"))
+                .andExpect(jsonPath("$.data.nickname").value("행운친구"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"nickname\": \" 가 \"}",
+            "{\"nickname\": \"012345678901234567890123456789012345678901234567890\"}",
+            "{}"})
+    @DisplayName("닉네임이 2자보다 짧거나 50자보다 길면 바꾸지 않는다")
+    void rejectsInvalidNickname(String body) throws Exception {
+        mockMvc.perform(patch("/api/v1/members/me").with(login()).contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("COMMON_VALIDATION_ERROR"));
+        verify(memberService, never()).updateNickname(any(), any());
+    }
+
+    @Test
     @DisplayName("토큰이 없으면 회원 API를 쓸 수 없다")
     void requiresToken() throws Exception {
         mockMvc.perform(get("/api/v1/members/me")).andExpect(status().isUnauthorized());
         mockMvc.perform(post("/api/v1/members")).andExpect(status().isUnauthorized());
+        mockMvc.perform(patch("/api/v1/members/me")).andExpect(status().isUnauthorized());
     }
 
     private static RequestPostProcessor login() {

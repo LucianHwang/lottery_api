@@ -58,6 +58,10 @@ public class Member {
         this.privacyAgreedAt = agreedAt;
     }
 
+    public void changeNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
     public UUID getId() {
         return id;
     }

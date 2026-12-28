@@ -39,6 +39,13 @@ public class MemberService {
         }
     }
 
+    @Transactional
+    public Member updateNickname(UUID memberId, String nickname) {
+        Member member = getActive(memberId);
+        member.changeNickname(nickname);
+        return member;
+    }
+
     /**
      * 이용 중인 회원을 찾는다. 탈퇴하거나 정지된 회원도 토큰이 만료되기 전까지는 서명이 유효하므로,
      * 로그인이 필요한 기능은 토큰만 믿지 않고 이 메서드로 확인한다.

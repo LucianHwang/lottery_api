@@ -2,9 +2,11 @@ package com.lottomate.member;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -111,11 +113,31 @@ class MemberControllerTest {
     }
 
     @Test
+    @DisplayName("토큰의 회원을 탈퇴 처리한다")
+    void withdraws() throws Exception {
+        mockMvc.perform(delete("/api/v1/members/me").with(login()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+        verify(memberService).withdraw(ID);
+    }
+
+    @Test
+    @DisplayName("Supabase 계정을 삭제하지 못하면 502로 알린다")
+    void reportsWithdrawalFailure() throws Exception {
+        willThrow(new BusinessException(ErrorCode.AUTH_EXTERNAL_API_FAILED)).given(memberService).withdraw(ID);
+
+        mockMvc.perform(delete("/api/v1/members/me").with(login()))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.error.code").value("AUTH_EXTERNAL_API_FAILED"));
+    }
+
+    @Test
     @DisplayName("토큰이 없으면 회원 API를 쓸 수 없다")
     void requiresToken() throws Exception {
         mockMvc.perform(get("/api/v1/members/me")).andExpect(status().isUnauthorized());
         mockMvc.perform(post("/api/v1/members")).andExpect(status().isUnauthorized());
         mockMvc.perform(patch("/api/v1/members/me")).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/v1/members/me")).andExpect(status().isUnauthorized());
     }
 
     private static RequestPostProcessor login() {

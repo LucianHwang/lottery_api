@@ -12,16 +12,19 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.lottomate.common.error.BusinessException;
 import com.lottomate.common.error.ErrorCode;
+import com.lottomate.member.external.SupabaseAuthClient;
 
 @Service
 @Transactional(readOnly = true)
 public class MemberService {
 
     private final MemberRepository memberRepository;
+    private final SupabaseAuthClient supabaseAuthClient;
     private final Clock clock;
 
-    public MemberService(MemberRepository memberRepository, Clock clock) {
+    public MemberService(MemberRepository memberRepository, SupabaseAuthClient supabaseAuthClient, Clock clock) {
         this.memberRepository = memberRepository;
+        this.supabaseAuthClient = supabaseAuthClient;
         this.clock = clock;
     }
 
@@ -44,6 +47,18 @@ public class MemberService {
         Member member = getActive(memberId);
         member.changeNickname(nickname);
         return member;
+    }
+
+    /**
+     * 탈퇴 처리하고 Supabase 계정을 삭제한다. 계정 삭제는 되돌릴 수 없으므로 DB에 먼저 반영해 보고 마지막에 한다.
+     * 삭제에 실패하면 탈퇴 처리도 취소되어 다시 시도할 수 있다.
+     */
+    @Transactional
+    public void withdraw(UUID memberId) {
+        Member member = getActiveForUpdate(memberId);
+        member.withdraw(OffsetDateTime.now(clock));
+        memberRepository.flush();
+        supabaseAuthClient.deleteUser(memberId);
     }
 
     /**

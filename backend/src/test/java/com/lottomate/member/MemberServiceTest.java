@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -18,18 +19,21 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.InOrder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.lottomate.common.error.BusinessException;
 import com.lottomate.common.error.ErrorCode;
+import com.lottomate.member.external.SupabaseAuthClient;
 
 class MemberServiceTest {
 
     private static final UUID ID = UUID.fromString("3f2b8c1e-5d4a-4c7b-9e21-6a0f5b7d8c90");
 
     private final MemberRepository repository = mock(MemberRepository.class);
-    private final MemberService service = new MemberService(repository, Clock.systemUTC());
+    private final SupabaseAuthClient supabaseAuthClient = mock(SupabaseAuthClient.class);
+    private final MemberService service = new MemberService(repository, supabaseAuthClient, Clock.systemUTC());
 
     @Test
     @DisplayName("토큰의 회원 ID로 이용 중인 회원을 등록한다")
@@ -97,6 +101,33 @@ class MemberServiceTest {
 
         assertError(() -> service.updateNickname(ID, "행운친구"), ErrorCode.AUTH_WITHDRAWN_USER);
         assertThat(member.getNickname()).isEqualTo("로또친구");
+    }
+
+    @Test
+    @DisplayName("탈퇴 처리를 DB에 반영한 다음 Supabase 계정을 삭제한다")
+    void withdraws() {
+        Member member = new Member(ID, "로또친구", OffsetDateTime.now());
+        given(repository.findForUpdateById(ID)).willReturn(Optional.of(member));
+
+        service.withdraw(ID);
+
+        assertThat(member.getStatus()).isEqualTo(MemberStatus.WITHDRAWN);
+        assertThat(member.getDeletedAt()).isNotNull();
+        InOrder order = inOrder(repository, supabaseAuthClient);
+        order.verify(repository).flush();
+        order.verify(supabaseAuthClient).deleteUser(ID);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WITHDRAWN, AUTH_WITHDRAWN_USER", "SUSPENDED, AUTH_SUSPENDED_USER"})
+    @DisplayName("이미 탈퇴했거나 정지된 회원은 계정을 삭제하지 않는다")
+    void doesNotDeleteInactiveMember(MemberStatus status, ErrorCode expected) {
+        Member member = new Member(ID, "로또친구", OffsetDateTime.now());
+        ReflectionTestUtils.setField(member, "status", status);
+        given(repository.findForUpdateById(ID)).willReturn(Optional.of(member));
+
+        assertError(() -> service.withdraw(ID), expected);
+        verify(supabaseAuthClient, never()).deleteUser(any());
     }
 
     private static void assertError(ThrowingCallable call, ErrorCode expected) {

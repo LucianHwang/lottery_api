@@ -5,6 +5,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -53,6 +54,13 @@ public class MemberController {
     public ApiResponse<MemberResponse> updateMe(@AuthenticationPrincipal Jwt token,
             @Valid @RequestBody MemberUpdateRequest request) {
         return ApiResponse.ok(toResponse(memberService.updateNickname(memberId(token), request.nickname()), token));
+    }
+
+    @Operation(summary = "회원 탈퇴", description = "탈퇴 처리하고 Supabase 계정을 삭제한다. 화면에서 비밀번호를 다시 확인한 뒤 부른다.")
+    @DeleteMapping("/me")
+    public ApiResponse<Void> withdraw(@AuthenticationPrincipal Jwt token) {
+        memberService.withdraw(memberId(token));
+        return ApiResponse.ok(null);
     }
 
     private static UUID memberId(Jwt token) {

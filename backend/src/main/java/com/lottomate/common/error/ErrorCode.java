@@ -12,6 +12,7 @@ public enum ErrorCode {
     AUTH_INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
     AUTH_WITHDRAWN_USER(HttpStatus.FORBIDDEN, "탈퇴한 회원입니다."),
     AUTH_SUSPENDED_USER(HttpStatus.FORBIDDEN, "정지된 회원입니다."),
+    AUTH_EXTERNAL_API_FAILED(HttpStatus.BAD_GATEWAY, "로그인 계정을 처리하지 못했습니다."),
 
     MEMBER_NOT_REGISTERED(HttpStatus.NOT_FOUND, "회원 정보가 아직 없습니다."),
     MEMBER_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 등록된 회원입니다."),

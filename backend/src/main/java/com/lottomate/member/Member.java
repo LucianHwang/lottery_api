@@ -62,6 +62,12 @@ public class Member {
         this.nickname = nickname;
     }
 
+    /** 데이터는 남기고 상태만 바꾼다. */
+    public void withdraw(OffsetDateTime withdrawnAt) {
+        this.status = MemberStatus.WITHDRAWN;
+        this.deletedAt = withdrawnAt;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -76,5 +82,9 @@ public class Member {
 
     public OffsetDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public OffsetDateTime getDeletedAt() {
+        return deletedAt;
     }
 }

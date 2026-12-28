@@ -15,6 +15,8 @@ app:
   supabase:
     # Supabase 프로젝트 주소. 공개되는 값이라 비밀값이 아니다. frontend/.env.development와 같은 값을 쓴다.
     url: https://bsiywmsdyejxtgvazsrx.supabase.co
+    # 회원 탈퇴 때 계정을 삭제하는 관리자 키. backend/.env에만 넣는다. 없으면 탈퇴만 실패한다.
+    secret-key: ${SUPABASE_SECRET_KEY:}
   cors:
     web-origins:
       - http://localhost:5173

@@ -61,7 +61,7 @@ docker compose up -d --wait
 4. Publishable key를 `frontend/.env.development`의 `VITE_SUPABASE_PUBLISHABLE_KEY`에 넣는다.
 5. 백엔드와 프론트엔드를 다시 실행한다.
 
-프로젝트 주소와 Publishable key는 브라우저에 공개되는 값이다. Secret key와 `service_role` key는 어떤 파일에도 넣지 않는다.
+프로젝트 주소와 Publishable key는 브라우저에 공개되는 값이다. Secret key는 회원 탈퇴 때 계정을 삭제하는 데만 쓰며 `backend/.env`의 `SUPABASE_SECRET_KEY`에만 넣는다. 다른 파일이나 `VITE_`로 시작하는 값에는 넣지 않는다. `service_role` key는 쓰지 않는다.
 
 ## 환경변수
 
@@ -73,6 +73,7 @@ docker compose up -d --wait
 | backend | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Supabase DB 접속 정보 |
 | backend | `WEB_ORIGINS` | 웹 화면 주소. 여러 개면 쉼표로 구분 |
 | backend | `SUPABASE_URL` | Supabase 프로젝트 주소. 로그인 토큰을 확인할 때 쓴다 |
+| backend | `SUPABASE_SECRET_KEY` | Supabase Secret key. 회원 탈퇴 때 계정을 삭제하는 데 쓴다. 비밀값 |
 | frontend | `VITE_API_BASE_URL` | 백엔드 주소. 빌드할 때 필요 |
 | frontend | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase 프로젝트 주소와 공개 키. 빌드할 때 필요 |
 

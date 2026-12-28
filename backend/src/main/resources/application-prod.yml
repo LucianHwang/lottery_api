@@ -9,6 +9,8 @@ spring:
 app:
   supabase:
     url: ${SUPABASE_URL}
+    # 회원 탈퇴 때 계정을 삭제하는 관리자 키
+    secret-key: ${SUPABASE_SECRET_KEY}
   cors:
     web-origins: ${WEB_ORIGINS}
 

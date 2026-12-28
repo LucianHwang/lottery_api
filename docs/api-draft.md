@@ -318,6 +318,8 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 
 **[변경]** 원문은 요청에 비밀번호를 받아 확인하지만, 비밀번호는 Supabase만 알고 있으므로 받지 않는다. 화면에서 다시 로그인해 본인을 확인한 뒤 이 API를 부른다. 백엔드는 `members`를 탈퇴 처리하고 Supabase 계정을 삭제한다. 계정 삭제에 쓰는 관리자 키는 서버 환경변수로만 둔다.
 
+**[변경]** Supabase 계정을 삭제하지 못하면 탈퇴 처리도 취소하고 `AUTH_EXTERNAL_API_FAILED`를 반환한다. 계정이 이미 없으면 삭제된 것으로 보고 탈퇴 처리한다.
+
 ---
 
 ## 내 로또 번호
@@ -447,6 +449,7 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 | 409 | COMMON_CONFLICT | 중복 또는 충돌 |
 | 409 | MEMBER_ALREADY_EXISTS | 이미 등록된 회원 **[변경]** |
 | 500 | COMMON_INTERNAL_ERROR | 서버 오류 |
+| 502 | AUTH_EXTERNAL_API_FAILED | Supabase 계정 삭제 실패 **[변경]** |
 
 **[변경]** 원문의 `AUTH_EXPIRED_TOKEN`은 `AUTH_INVALID_TOKEN`에 합쳤다. 토큰 갱신은 Supabase 라이브러리가 맡아서 화면이 둘을 구분할 필요가 없다.
 

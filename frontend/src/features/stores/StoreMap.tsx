@@ -32,6 +32,7 @@ export function StoreMap({ stores, latestDrawNo, selected, myPosition, area, onS
   const [dragged, setDragged] = useState<{ area: MapArea | undefined } | null>(null)
   const moved = dragged !== null && dragged.area === area
   const markersById = useRef(new Map<number, kakao.maps.Marker>())
+  const clustererRef = useRef<kakao.maps.MarkerClusterer | null>(null)
 
   // 지도에는 처음 한 번만 등록하고, 부를 때는 항상 최신 값을 쓴다.
   const latest = useRef({ onSelect, area })
@@ -96,7 +97,9 @@ export function StoreMap({ stores, latestDrawNo, selected, myPosition, area, onS
         },
       ],
     })
+    clustererRef.current = clusterer
     return () => {
+      clustererRef.current = null
       clusterer.clear()
       clusterer.setMap(null)
     }
@@ -127,12 +130,16 @@ export function StoreMap({ stores, latestDrawNo, selected, myPosition, area, onS
     return () => marker.setMap(null)
   }, [map, lat, lng, kind])
 
-  // 고른 판매점의 원래 표시는 뒤에 겹쳐 보이지 않게 숨긴다. 표시를 새로 만들면 다시 숨겨야 해서 stores도 지켜본다.
-  // setVisible은 묶음에 들어가 지도에 없는 표시에 부르면 오류가 나므로, 언제 불러도 되는 setOpacity를 쓴다.
+  // 고른 판매점은 위에서 따로 그렸으므로 원래 표시와 묶음의 개수에서 뺀다. 표시를 새로 만들면 다시 빼야 해서 stores도 지켜본다.
   useEffect(() => {
+    const clusterer = clustererRef.current
     const marker = storeId === undefined ? undefined : markersById.current.get(storeId)
-    marker?.setOpacity(0)
-    return () => marker?.setOpacity(1)
+    if (!clusterer || !marker) return
+    clusterer.removeMarker(marker)
+    return () => {
+      // 표시를 새로 만드는 중이면 이 묶음은 이미 버린 것이다.
+      if (clustererRef.current === clusterer) clusterer.addMarker(marker)
+    }
   }, [map, stores, latestDrawNo, storeId])
 
   useEffect(() => {

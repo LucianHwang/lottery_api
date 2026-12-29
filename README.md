@@ -79,7 +79,7 @@ docker compose up -d --wait
 
 ## 지도 연결하기
 
-지도 화면(2차, 개발 중)에는 카카오맵 JavaScript 키가 필요하다.
+지도 화면에는 카카오맵 JavaScript 키가 필요하다. 키가 비어 있으면 화면이 뜨지 않는다.
 
 1. [카카오 디벨로퍼스](https://developers.kakao.com)에서 앱을 만든다. 무료 한도는 계정에서 카카오맵을 처음 켠 앱에만 주어진다.
 2. 앱의 카카오맵 > 사용 설정에서 상태를 ON으로 바꾼다. 무료 한도 안에서는 비즈월렛을 연결하지 않아도 된다.
@@ -101,7 +101,7 @@ JavaScript 키는 브라우저에 공개되는 값이고, 등록한 도메인에
 | backend | `SUPABASE_SECRET_KEY` | Supabase Secret key. 회원 탈퇴 때 계정을 삭제하는 데 쓴다. 비밀값 |
 | frontend | `VITE_API_BASE_URL` | 백엔드 주소. 빌드할 때 필요 |
 | frontend | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase 프로젝트 주소와 공개 키. 빌드할 때 필요 |
-| frontend | `VITE_KAKAO_MAP_KEY` | 카카오맵 JavaScript 키. 지도 화면을 만들면 빌드할 때 필요 |
+| frontend | `VITE_KAKAO_MAP_KEY` | 카카오맵 JavaScript 키. 빌드할 때 필요 |
 
 ## 문서
 

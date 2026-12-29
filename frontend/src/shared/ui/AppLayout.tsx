@@ -14,9 +14,19 @@ const iconProps = {
   strokeLinejoin: 'round',
 } as const
 
-// 지도 탭은 지도 화면을 만들 때 맨 앞에 추가한다.
 // section은 이 주소로 시작하는 화면에서 탭을 선택된 모양으로 보여준다는 뜻이다.
 const TABS: { to: string; section: string; label: string; icon: ReactNode }[] = [
+  {
+    to: '/map',
+    section: '/map',
+    label: '지도',
+    icon: (
+      <svg {...iconProps}>
+        <path d="M12 21.5 C7.5 16.5 5 13 5 9.8 A7 7 0 0 1 19 9.8 C19 13 16.5 16.5 12 21.5 Z" />
+        <circle cx="12" cy="9.8" r="2.5" />
+      </svg>
+    ),
+  },
   {
     to: '/draws',
     section: '/draws',
@@ -64,7 +74,7 @@ export function AppLayout() {
       <Toast />
       <nav
         aria-label="하단 메뉴"
-        className="sticky bottom-0 grid grid-cols-3 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]"
+        className="sticky bottom-0 grid grid-cols-4 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]"
       >
         {TABS.map((tab) => (
           <Link

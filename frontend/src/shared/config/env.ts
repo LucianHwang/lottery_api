@@ -20,3 +20,6 @@ export const SUPABASE_PUBLISHABLE_KEY = requireValue(
   'VITE_SUPABASE_PUBLISHABLE_KEY',
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
 )
+
+/** 카카오맵 JavaScript 키 */
+export const KAKAO_MAP_KEY = requireValue('VITE_KAKAO_MAP_KEY', import.meta.env.VITE_KAKAO_MAP_KEY)

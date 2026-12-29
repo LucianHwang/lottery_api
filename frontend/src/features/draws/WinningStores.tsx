@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { ChevronIcon } from '../../shared/ui/ChevronIcon.tsx'
 import { OutlineButton } from '../../shared/ui/OutlineButton.tsx'
+import { SmallSelect } from '../../shared/ui/SmallSelect.tsx'
 import { useWinningStores, type Draw, type WinningStore } from './api.ts'
 
 const RANKS = [1, 2] as const
@@ -61,25 +61,22 @@ export function WinningStores({ draw, enabled }: WinningStoresProps) {
             {value}등 {region ? countWins(stores, value, region) : draw.winnerCounts[`rank${value}`]}건
           </button>
         ))}
-        <span className="relative ml-auto min-w-0">
-          <select
-            aria-label="지역"
-            value={region}
-            onChange={(event) => {
-              setRegion(event.target.value)
-              setShowAll(false)
-            }}
-            className="h-11 w-full cursor-pointer appearance-none rounded-[10px] border border-field bg-white pr-8 pl-3 max-[359px]:pr-6 max-[359px]:pl-2"
-          >
-            <option value="">전체 지역</option>
-            {regionsOf(stores).map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <ChevronIcon size={16} className="pointer-events-none absolute top-3.5 right-2.5 max-[359px]:right-1.5" />
-        </span>
+        <SmallSelect
+          aria-label="지역"
+          className="ml-auto"
+          value={region}
+          onChange={(event) => {
+            setRegion(event.target.value)
+            setShowAll(false)
+          }}
+        >
+          <option value="">전체 지역</option>
+          {regionsOf(stores).map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </SmallSelect>
       </div>
 
       {visible.length > 0 ? (

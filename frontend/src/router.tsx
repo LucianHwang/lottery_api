@@ -5,6 +5,7 @@ import { DrawsPage } from './pages/DrawsPage.tsx'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage.tsx'
 import { LandingPage } from './pages/LandingPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
+import { MapPage } from './pages/MapPage.tsx'
 import { MyNumbersPage } from './pages/MyNumbersPage.tsx'
 import { MyResultsPage } from './pages/MyResultsPage.tsx'
 import { NumberDetailPage } from './pages/NumberDetailPage.tsx'
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
+          { path: '/map', element: <MapPage /> },
           { path: '/draws', element: <DrawsPage /> },
           { path: '/draws/:drawNo', element: <DrawDetailPage /> },
           {

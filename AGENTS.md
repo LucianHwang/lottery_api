@@ -17,6 +17,7 @@
 - 화면: `docs/screens.md`
 - 테이블과 API: `docs/data-model.md`, `docs/api-draft.md`
 - 확정된 결정과 보류한 제안: `docs/decisions.md`
+- 배포 전에 남은 일: `docs/release-checklist.md`
 
 `[제안 P번호]`가 붙은 내용은 아직 확정되지 않았다. 해당 기능을 만들기 전에 사용자에게 확인한다. 설계를 바꾸면 문서도 함께 고친다.
 

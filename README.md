@@ -2,7 +2,7 @@
 
 나만의 로또 번호를 저장하고, 매주 당첨 결과와 주변 당첨 판매점을 확인할 수 있는 위치 기반 로또 관리 서비스다. React 모바일웹으로 먼저 배포하고, 나중에 Capacitor로 감싸 앱으로 출시한다.
 
-지금은 실행 가능한 뼈대까지 만든 상태다. 만들 기능과 순서는 [MVP 범위](docs/mvp-scope.md)에 있다.
+1차(계정, 내 번호, 당첨번호, 결과)와 2차(지도, 판매점)의 화면을 만들었고, 다음은 모바일웹 배포다. 남은 일은 [배포 체크리스트](docs/release-checklist.md)에, 기능 범위와 순서는 [MVP 범위](docs/mvp-scope.md)에 있다.
 
 ## 구성
 
@@ -111,3 +111,4 @@ JavaScript 키는 브라우저에 공개되는 값이고, 등록한 도메인에
 - [엔티티와 테이블](docs/data-model.md)
 - [API 초안](docs/api-draft.md)
 - [결정 사항과 제안](docs/decisions.md)
+- [배포 체크리스트](docs/release-checklist.md)

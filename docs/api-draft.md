@@ -435,7 +435,85 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 
 ---
 
-# 에러 코드 (1차)
+# 2차 API 상세
+
+모두 로그인 없이 볼 수 있다. 원문은 [예전 API 명세서](<archive/프로젝트 설계서/백엔드 API 상세 명세서.md>) 9장에 있다.
+
+* 주변과 검색은 지금 로또를 파는 판매점만 돌려준다. 인터넷 판매와 판매가 끝난 판매점은 뺀다.
+* 당첨 횟수는 저장된 회차에서 조회할 때마다 센다. 원문의 `roadAddress`, `sido`, `sigungu`는 `address`에 들어 있어 뺐다. **[변경]**
+
+### GET /stores/nearby
+
+| 파라미터 | 필수 | 설명 |
+|---|:-:|---|
+| lat | Y | 위도 |
+| lng | Y | 경도 |
+| radius | N | 반경(m). 100~10000, 기본값 1000 |
+
+```json
+[
+  {
+    "storeId": 65,
+    "storeName": "스파",
+    "address": "서울 노원구 동일로 1493 주공10단지종합상가111",
+    "latitude": 37.661671,
+    "longitude": 127.05789,
+    "distanceMeters": 120,
+    "firstWinCount": 11,
+    "secondWinCount": 49,
+    "lastWinDrawNo": 1255
+  }
+]
+```
+
+* 반경 안의 판매점을 가까운 순서로 모두 돌려준다. 지도에 마커를 모두 찍어야 하므로 원문의 페이지 파라미터는 없앴다. 서울 시청에서 10km면 947곳, 약 180KB다. **[변경]**
+* 당첨된 적이 없으면 횟수는 0이고 `lastWinDrawNo`는 `null`이다.
+* 당첨 횟수 필터와 마커 종류는 화면에서 이 값으로 정한다.
+
+### GET /stores/search
+
+| 파라미터 | 필수 | 설명 |
+|---|:-:|---|
+| keyword | Y | 지역명, 주소, 판매점명. 1~50자 |
+| page | N | 페이지 번호, 기본값 0 |
+| size | N | 페이지 크기. 1~100, 기본값 20 |
+
+목록 응답 형식이고 항목은 `/stores/nearby`와 같다. `distanceMeters`는 항상 `null`이다.
+
+* 띄어 쓴 단어가 모두 이름, 주소, 읍/면/동 중 어딘가에 있는 판매점을 찾는다. 영문은 대소문자를 구분하지 않는다. **[변경]**
+* 주소는 시/도를 줄여 적으므로 "경기도"는 "경기", "서울특별시"는 "서울"로 바꿔 찾는다. "광주시"는 경기도에도 있어 바꾸지 않는다. **[변경]**
+* 1등이 많은 순서, 2등이 많은 순서, 이름 순서로 정렬한다. 원문의 `sort`는 쓰는 화면이 없어 만들지 않았다. **[변경]**
+
+### GET /stores/{storeId}
+
+```json
+{
+  "storeId": 65,
+  "storeName": "스파",
+  "address": "서울 노원구 동일로 1493 주공10단지종합상가111",
+  "phoneNumber": "02-951-6465",
+  "latitude": 37.661671,
+  "longitude": 127.05789,
+  "active": true,
+  "firstWinCount": 11,
+  "secondWinCount": 49,
+  "countedFromDrawNo": 1100,
+  "winHistories": [
+    { "drawNo": 1255, "rank": 2, "wins": [{ "selectionType": "AUTO", "count": 2 }] }
+  ]
+}
+```
+
+* `winHistories`는 최근 회차부터, 같은 회차는 1등부터 모두 돌려준다. `wins`는 `/stores/winning`과 같다. **[변경]**
+* `countedFromDrawNo`는 당첨 횟수를 세기 시작한 회차다. 예전 회차를 더 수집하면 함께 바뀐다. **[변경]**
+* 당첨점 목록에서 넘어올 수 있으므로 판매가 끝난 판매점도 돌려주고 `active`를 `false`로 둔다. **[변경]**
+* 전화번호와 좌표는 모르면 `null`이다. 절반이 넘는 판매점에 전화번호가 없다.
+* 원문의 `lat`, `lng`, `distanceMeters`는 없앴다. 화면이 좌표로 계산한다. **[변경]**
+* 판매점이 없거나 인터넷 판매면 `STORE_NOT_FOUND`를 반환한다.
+
+---
+
+# 에러 코드 (1차, 2차)
 
 | HTTP | 코드 | 설명 |
 |--:|---|---|
@@ -466,6 +544,7 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 | LOTTO_NUMBER_DRAW_NOT_SELECTABLE | 고를 수 없는 회차 **[변경]** |
 | LOTTO_NUMBER_ACCESS_DENIED | 다른 사용자의 번호 접근 |
 | DRAW_NOT_FOUND | 회차 정보 없음 |
+| STORE_NOT_FOUND | 판매점 없음 **[변경]** |
 | DRAW_EXTERNAL_API_FAILED | 당첨번호 외부 API 호출 실패 |
 | STORE_EXTERNAL_API_FAILED | 당첨 판매점 외부 API 호출 실패 |
 | DRAW_ALREADY_EXISTS | 이미 저장된 회차 |

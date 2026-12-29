@@ -89,6 +89,26 @@ export interface paths {
         patch: operations["updateMe"];
         trace?: never;
     };
+    "/api/v1/stores/{storeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 판매점 상세
+         * @description 판매가 끝난 판매점도 돌려주며 active가 false다. 인터넷 판매는 찾을 수 없다고 답한다.
+         */
+        get: operations["getStore"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stores/winning": {
         parameters: {
             query?: never;
@@ -101,6 +121,46 @@ export interface paths {
          * @description 1등과 2등 당첨점을 등수 순서로 모두 돌려준다. 저장된 당첨점이 없으면 빈 목록이다.
          */
         get: operations["getWinningStores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stores/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 판매점 검색
+         * @description 이름, 주소, 읍/면/동에 검색어의 모든 단어가 있는 판매점을 당첨이 많은 순서로 돌려준다.
+         */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stores/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 주변 판매점
+         * @description 반경 안에서 지금 로또를 파는 판매점을 가까운 순서로 모두 돌려준다.
+         */
+        get: operations["getNearby"];
         put?: never;
         post?: never;
         delete?: never;
@@ -327,6 +387,53 @@ export interface components {
         MemberUpdateRequest: {
             nickname: string;
         };
+        ApiResponseStoreDetailResponse: {
+            success: boolean;
+            data: components["schemas"]["StoreDetailResponse"];
+            message?: string;
+        };
+        StoreDetailResponse: {
+            /** Format: int64 */
+            storeId: number;
+            storeName: string;
+            address: string;
+            /** @description 모르면 null */
+            phoneNumber?: string;
+            /** @description 모르면 null */
+            latitude?: number;
+            /** @description 모르면 null */
+            longitude?: number;
+            /** @description 지금 로또를 파는지 */
+            active: boolean;
+            /** Format: int32 */
+            firstWinCount: number;
+            /** Format: int32 */
+            secondWinCount: number;
+            /**
+             * Format: int32
+             * @description 당첨 횟수를 세기 시작한 회차. 저장된 당첨점이 하나도 없으면 null
+             */
+            countedFromDrawNo?: number;
+            /** @description 최근 회차부터, 같은 회차는 1등부터 */
+            winHistories: components["schemas"]["StoreWinHistory"][];
+        };
+        StoreWinHistory: {
+            /** Format: int32 */
+            drawNo: number;
+            /**
+             * Format: int32
+             * @description 1 또는 2
+             */
+            rank: number;
+            /** @description 구매 방식별 당첨 건수 */
+            wins: components["schemas"]["WinningStoreWin"][];
+        };
+        WinningStoreWin: {
+            /** @enum {string} */
+            selectionType: "AUTO" | "MANUAL" | "SEMI_AUTO" | "UNKNOWN";
+            /** Format: int32 */
+            count: number;
+        };
         ApiResponseListWinningStoreResponse: {
             success: boolean;
             data: components["schemas"]["WinningStoreResponse"][];
@@ -349,11 +456,57 @@ export interface components {
             /** @description 구매 방식별 당첨 건수 */
             wins: components["schemas"]["WinningStoreWin"][];
         };
-        WinningStoreWin: {
-            /** @enum {string} */
-            selectionType: "AUTO" | "MANUAL" | "SEMI_AUTO" | "UNKNOWN";
+        ApiResponsePageResponseStoreResponse: {
+            success: boolean;
+            data: components["schemas"]["PageResponseStoreResponse"];
+            message?: string;
+        };
+        PageResponseStoreResponse: {
+            content: components["schemas"]["StoreResponse"][];
             /** Format: int32 */
-            count: number;
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            hasNext: boolean;
+        };
+        StoreResponse: {
+            /** Format: int64 */
+            storeId: number;
+            storeName: string;
+            address: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /**
+             * Format: int32
+             * @description 기준 위치부터의 거리(m). 검색 결과에는 없다.
+             */
+            distanceMeters?: number;
+            /**
+             * Format: int64
+             * @description 저장된 회차의 1등 당첨 건수
+             */
+            firstWinCount: number;
+            /**
+             * Format: int64
+             * @description 저장된 회차의 2등 당첨 건수
+             */
+            secondWinCount: number;
+            /**
+             * Format: int32
+             * @description 가장 최근에 1등이나 2등이 나온 회차. 없으면 null
+             */
+            lastWinDrawNo?: number;
+        };
+        ApiResponseListStoreResponse: {
+            success: boolean;
+            data: components["schemas"]["StoreResponse"][];
+            message?: string;
         };
         ApiResponseListResultDrawResponse: {
             success: boolean;
@@ -772,6 +925,28 @@ export interface operations {
             };
         };
     };
+    getStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                storeId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStoreDetailResponse"];
+                };
+            };
+        };
+    };
     getWinningStores: {
         parameters: {
             query: {
@@ -790,6 +965,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListWinningStoreResponse"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                keyword: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseStoreResponse"];
+                };
+            };
+        };
+    };
+    getNearby: {
+        parameters: {
+            query: {
+                lat: number;
+                lng: number;
+                radius?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStoreResponse"];
                 };
             };
         };

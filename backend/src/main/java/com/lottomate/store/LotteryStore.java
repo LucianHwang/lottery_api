@@ -111,12 +111,28 @@ public class LotteryStore {
         return sourceStoreId;
     }
 
+    public String getStoreName() {
+        return storeName;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
     public String getRegion() {
         return region;
     }
 
     public String getAddress() {
         return address;
+    }
+
+    public BigDecimal getLatitude() {
+        return latitude;
+    }
+
+    public BigDecimal getLongitude() {
+        return longitude;
     }
 
     public boolean isOnline() {

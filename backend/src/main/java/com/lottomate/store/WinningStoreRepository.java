@@ -2,6 +2,7 @@ package com.lottomate.store;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,6 +21,12 @@ public interface WinningStoreRepository extends JpaRepository<WinningStore, Long
 
     @Query("select distinct w.drawNo from WinningStore w where w.drawNo in :drawNos")
     Set<Integer> findDrawNosWithStores(Collection<Integer> drawNos);
+
+    List<WinningStore> findByStoreIdOrderByDrawNoDescWinningRankAsc(Long storeId);
+
+    /** 당첨점이 저장된 첫 회차 */
+    @Query("select min(w.drawNo) from WinningStore w")
+    Optional<Integer> findFirstDrawNo();
 
     @Modifying
     @Query("delete from WinningStore w where w.drawNo = :drawNo")

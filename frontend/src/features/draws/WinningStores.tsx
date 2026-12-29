@@ -1,5 +1,8 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
+import { Link } from 'react-router'
+import { useHistoryState } from '../../shared/lib/useHistoryState.ts'
 import { winLabels } from '../../shared/lib/winLabels.ts'
+import { MapPinIcon } from '../../shared/ui/MapPinIcon.tsx'
 import { OutlineButton } from '../../shared/ui/OutlineButton.tsx'
 import { SmallSelect } from '../../shared/ui/SmallSelect.tsx'
 import { useWinningStores, type Draw, type WinningStore } from './api.ts'
@@ -7,6 +10,14 @@ import { useWinningStores, type Draw, type WinningStore } from './api.ts'
 const RANKS = [1, 2] as const
 const PREVIEW_COUNT = 5
 const ONLINE = '인터넷'
+
+interface StoresView {
+  rank: (typeof RANKS)[number]
+  region: string
+  showAll: boolean
+}
+
+const FIRST_VIEW: StoresView = { rank: 1, region: '', showAll: false }
 
 interface WinningStoresProps {
   draw: Draw
@@ -16,9 +27,9 @@ interface WinningStoresProps {
 
 export function WinningStores({ draw, enabled }: WinningStoresProps) {
   const { data: stores, isError, refetch } = useWinningStores(draw.drawNo, enabled)
-  const [rank, setRank] = useState<(typeof RANKS)[number]>(1)
-  const [region, setRegion] = useState('')
-  const [showAll, setShowAll] = useState(false)
+  // 지도에 갔다가 뒤로 와도 보던 목록이 그대로 나온다.
+  const [view, setView] = useHistoryState(`stores-${draw.drawNo}`, FIRST_VIEW)
+  const { rank, region, showAll } = view
   const topRef = useRef<HTMLDivElement>(null)
 
   if (isError && !stores) {
@@ -39,7 +50,7 @@ export function WinningStores({ draw, enabled }: WinningStoresProps) {
   function toggleShowAll() {
     // 긴 목록을 접으면 보던 위치가 사라지므로 목록 처음으로 먼저 옮긴다.
     if (showAll) topRef.current?.scrollIntoView()
-    setShowAll(!showAll)
+    setView({ ...view, showAll: !showAll })
   }
 
   return (
@@ -50,10 +61,7 @@ export function WinningStores({ draw, enabled }: WinningStoresProps) {
             key={value}
             type="button"
             aria-pressed={rank === value}
-            onClick={() => {
-              setRank(value)
-              setShowAll(false)
-            }}
+            onClick={() => setView({ rank: value, region, showAll: false })}
             className={`h-11 shrink-0 rounded-[10px] border px-3.5 max-[359px]:px-2 ${
               rank === value ? 'border-brand bg-brand-tint font-bold text-brand' : 'border-outline font-medium'
             }`}
@@ -65,10 +73,7 @@ export function WinningStores({ draw, enabled }: WinningStoresProps) {
           aria-label="지역"
           className="ml-auto"
           value={region}
-          onChange={(event) => {
-            setRegion(event.target.value)
-            setShowAll(false)
-          }}
+          onChange={(event) => setView({ rank, region: event.target.value, showAll: false })}
         >
           <option value="">전체 지역</option>
           {regionsOf(stores).map((name) => (
@@ -102,8 +107,8 @@ export function WinningStores({ draw, enabled }: WinningStoresProps) {
 
 function StoreItem({ store }: { store: WinningStore }) {
   return (
-    <li className="flex items-start justify-between gap-3.5 border-b border-line py-[11px]">
-      <div className="min-w-0 wrap-anywhere">
+    <li className="flex items-center gap-2 border-b border-line py-[11px]">
+      <div className="min-w-0 flex-1 wrap-anywhere">
         <p className="font-semibold">{store.online ? '동행복권 인터넷 판매' : store.storeName}</p>
         <p className="text-sm text-sub">{store.online ? '온라인 구매' : store.address}</p>
       </div>
@@ -112,6 +117,18 @@ function StoreItem({ store }: { store: WinningStore }) {
           <p key={label}>{label}</p>
         ))}
       </div>
+      {/* 인터넷 판매는 실제 점포가 아니라서 지도에 없다. 구매 방식의 줄이 맞도록 자리만 비워 둔다. */}
+      {store.online ? (
+        <div className="-mr-2.5 w-11 shrink-0" />
+      ) : (
+        <Link
+          to={`/map?storeId=${store.storeId}`}
+          aria-label={`${store.storeName} 지도에서 보기`}
+          className="-mr-2.5 flex size-11 shrink-0 items-center justify-center text-brand"
+        >
+          <MapPinIcon />
+        </Link>
+      )}
     </li>
   )
 }

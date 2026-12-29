@@ -1,5 +1,6 @@
 import { useRef } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link } from 'react-router'
+import { useHistoryState } from '../../shared/lib/useHistoryState.ts'
 import { winLabels } from '../../shared/lib/winLabels.ts'
 import { ChevronIcon } from '../../shared/ui/ChevronIcon.tsx'
 import { OutlineButton } from '../../shared/ui/OutlineButton.tsx'
@@ -10,16 +11,14 @@ const PREVIEW_COUNT = 10
 /** 이 판매점에서 1등이나 2등이 나온 회차들. 누르면 그 회차로 간다. */
 export function WinHistory({ store }: { store: StoreDetail }) {
   const { winHistories, firstWinCount, secondWinCount, countedFromDrawNo } = store
-  const navigate = useNavigate()
-  // 회차에 갔다가 뒤로 와도 펼친 그대로이도록 방문 기록에 둔다.
-  const showAll: boolean = useLocation().state?.showAll ?? false
+  const [showAll, setShowAll] = useHistoryState('showAll', false)
   const topRef = useRef<HTMLElement>(null)
   const visible = showAll ? winHistories : winHistories.slice(0, PREVIEW_COUNT)
 
   function toggleShowAll() {
     // 긴 목록을 접으면 보던 위치가 사라지므로 목록 처음으로 먼저 옮긴다.
     if (showAll) topRef.current?.scrollIntoView()
-    navigate('.', { replace: true, preventScrollReset: true, state: { showAll: !showAll } })
+    setShowAll(!showAll)
   }
 
   return (

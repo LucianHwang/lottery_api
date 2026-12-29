@@ -1,4 +1,5 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, type KeyboardEvent } from 'react'
+import { useHistoryState } from '../../shared/lib/useHistoryState.ts'
 import type { Draw } from './api.ts'
 import { PrizeTable } from './PrizeTable.tsx'
 import { WinningStores } from './WinningStores.tsx'
@@ -12,7 +13,7 @@ type TabKey = (typeof TABS)[number]['key']
 
 /** 회차 상세. 저장된 당첨점이 있으면 두 탭으로 나누고, 없으면 당첨 금액만 보여준다. */
 export function DrawDetails({ draw }: { draw: Draw }) {
-  const [tab, setTab] = useState<TabKey>('prizes')
+  const [tab, setTab] = useHistoryState<TabKey>(`tab-${draw.drawNo}`, 'prizes')
   const id = useId()
 
   if (!draw.hasWinningStores) {

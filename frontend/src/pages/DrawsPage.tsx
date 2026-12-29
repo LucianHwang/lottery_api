@@ -1,7 +1,7 @@
-import { useState } from 'react'
 import { useDraws } from '../features/draws/api.ts'
 import { LatestDraw } from '../features/draws/LatestDraw.tsx'
 import { PastDrawItem } from '../features/draws/PastDrawItem.tsx'
+import { useHistoryState } from '../shared/lib/useHistoryState.ts'
 import { LoadError } from '../shared/ui/LoadError.tsx'
 import { Message } from '../shared/ui/Message.tsx'
 import { OutlineButton } from '../shared/ui/OutlineButton.tsx'
@@ -18,7 +18,7 @@ export function DrawsPage() {
     isFetchingNextPage,
     isFetchNextPageError,
   } = useDraws()
-  const [openDrawNo, setOpenDrawNo] = useState<number | null>(null)
+  const [openDrawNo, setOpenDrawNo] = useHistoryState<number | null>('openDrawNo', null)
 
   if (isPending) return <DrawsSkeleton />
 

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
+import { MapPinIcon } from './MapPinIcon.tsx'
 import { Toast } from './Toast.tsx'
 
 const iconProps = {
@@ -20,12 +21,7 @@ const TABS: { to: string; sections: string[]; label: string; icon: ReactNode }[]
     to: '/map',
     sections: ['/map', '/stores/'],
     label: '지도',
-    icon: (
-      <svg {...iconProps}>
-        <path d="M12 21.5 C7.5 16.5 5 13 5 9.8 A7 7 0 0 1 19 9.8 C19 13 16.5 16.5 12 21.5 Z" />
-        <circle cx="12" cy="9.8" r="2.5" />
-      </svg>
-    ),
+    icon: <MapPinIcon />,
   },
   {
     to: '/draws',

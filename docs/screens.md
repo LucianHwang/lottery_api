@@ -410,7 +410,7 @@ API: `GET /stores/nearby?lat={lat}&lng={lng}&radius={radius}`, `GET /stores/sear
 
 * 상단 검색바
 * 현재 위치 버튼
-* 네이버 지도
+* 카카오맵 **[변경]**
 * 판매점 마커
 * 내 주변/지역 검색 결과 마커
 * 하단 판매점 카드 리스트
@@ -423,7 +423,7 @@ API: `GET /stores/nearby?lat={lat}&lng={lng}&radius={radius}`, `GET /stores/sear
 │ 검색바: 지역/판매점 검색        │
 ├────────────────────────────┤
 │                            │
-│        네이버 지도           │
+│         카카오맵            │
 │                            │
 │      판매점 마커 표시         │
 │                            │
@@ -462,6 +462,8 @@ API: `GET /stores/nearby?lat={lat}&lng={lng}&radius={radius}`, `GET /stores/sear
 
 검색창 placeholder: `예: 서울 강남구, 부산 해운대구, 판교역`
 
+**[변경]** 판매점 주소에는 역 이름이 거의 없다. "판교역" 같은 장소는 카카오맵의 장소 검색으로 좌표를 찾은 다음 `GET /stores/nearby`로 그 주변 판매점을 조회한다.
+
 마커 클릭 시 하단 카드 또는 바텀시트로 정보를 보여준다.
 
 * 판매점명
@@ -494,7 +496,7 @@ API: `GET /stores/{storeId}`
 * 당첨 이력
 * 길찾기 버튼
 
-모바일 웹에서는 네이버 지도 앱 또는 웹 길찾기 링크로 연결한다.
+**[변경]** 길찾기는 카카오맵 링크(`https://map.kakao.com/link/to/{판매점명},{위도},{경도}`)로 연결한다.
 
 ---
 

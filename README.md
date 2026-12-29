@@ -77,6 +77,17 @@ docker compose up -d --wait
 
 프로젝트 주소와 Publishable key는 브라우저에 공개되는 값이다. Secret key는 회원 탈퇴 때 계정을 삭제하는 데만 쓰며 `backend/.env`의 `SUPABASE_SECRET_KEY`에만 넣는다. 다른 파일이나 `VITE_`로 시작하는 값에는 넣지 않는다. `service_role` key는 쓰지 않는다.
 
+## 지도 연결하기
+
+지도 화면(2차, 개발 중)에는 카카오맵 JavaScript 키가 필요하다.
+
+1. [카카오 디벨로퍼스](https://developers.kakao.com)에서 앱을 만든다. 무료 한도는 계정에서 카카오맵을 처음 켠 앱에만 주어진다.
+2. 앱의 카카오맵 > 사용 설정에서 상태를 ON으로 바꾼다. 무료 한도 안에서는 비즈월렛을 연결하지 않아도 된다.
+3. 앱 설정 > 앱 > 플랫폼 키에서 JavaScript 키를 고르고, JavaScript SDK 도메인에 `http://localhost:5173`을 등록한다. 공개할 때는 실제 화면 주소도 등록한다.
+4. JavaScript 키를 `frontend/.env.development`의 `VITE_KAKAO_MAP_KEY`에 넣는다.
+
+JavaScript 키는 브라우저에 공개되는 값이고, 등록한 도메인에서만 동작한다. REST API 키와 Admin 키는 넣지 않는다.
+
 ## 환경변수
 
 로컬에서는 `backend/.env`와 위의 로그인 연결 말고는 설정할 것이 없다. 운영에서는 아래 값이 필요하다.
@@ -90,6 +101,7 @@ docker compose up -d --wait
 | backend | `SUPABASE_SECRET_KEY` | Supabase Secret key. 회원 탈퇴 때 계정을 삭제하는 데 쓴다. 비밀값 |
 | frontend | `VITE_API_BASE_URL` | 백엔드 주소. 빌드할 때 필요 |
 | frontend | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase 프로젝트 주소와 공개 키. 빌드할 때 필요 |
+| frontend | `VITE_KAKAO_MAP_KEY` | 카카오맵 JavaScript 키. 지도 화면을 만들면 빌드할 때 필요 |
 
 ## 문서
 

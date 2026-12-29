@@ -231,7 +231,7 @@ export function MapPage() {
                 {latestDrawNo && (
                   <p className="mt-2 flex items-center text-sm text-sub">
                     <img src={markerSrc('current')} alt="" className="mr-1 -ml-1 size-7" />
-                    {latestDrawNo}회 1등이나 2등이 나온 곳
+                    최신 회차 당첨 판매점
                   </p>
                 )}
               </div>

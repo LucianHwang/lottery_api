@@ -6,6 +6,7 @@ import { OutlineLink } from '../../shared/ui/OutlineLink.tsx'
 import { useStore, type StoreDetail } from './api.ts'
 import { DirectionsLink } from './DirectionsLink.tsx'
 import { formatDistance } from './storeLabels.ts'
+import { WinCountCard } from './WinCountCard.tsx'
 
 interface SelectedStoreProps {
   storeId: number
@@ -55,9 +56,8 @@ export function SelectedStore({ storeId, distanceMeters, onClose }: SelectedStor
 }
 
 function StoreInfo({ store, distanceMeters }: { store: StoreDetail; distanceMeters: number | undefined }) {
-  const lastWin = store.winHistories[0]
   return (
-    <div className="flex flex-1 flex-col px-5 pt-4 pb-4 wrap-anywhere">
+    <div className="flex flex-1 flex-col px-5 pt-4 wrap-anywhere">
       <h2 className="pr-11 text-xl leading-[1.4] font-bold">{store.storeName}</h2>
       <p className="mt-1 text-sub">{store.address}</p>
       <p className="flex flex-wrap items-center gap-x-3 text-[15px] text-sub">
@@ -69,23 +69,11 @@ function StoreInfo({ store, distanceMeters }: { store: StoreDetail; distanceMete
         )}
       </p>
       {!store.active && <p className="mt-1 font-semibold">지금은 로또를 팔지 않는 곳이에요.</p>}
-      <div className="mt-2 mb-4">
-        {lastWin ? (
-          <>
-            <p className="text-[17px] font-bold text-brand">
-              1등 {store.firstWinCount}건 · 2등 {store.secondWinCount}건
-            </p>
-            <p className="text-sm text-sub">
-              {store.countedFromDrawNo}회부터 센 결과예요. 최근 당첨은 {lastWin.drawNo}회 {lastWin.rank}등이에요.
-            </p>
-          </>
-        ) : (
-          <p className="text-sub">
-            {store.countedFromDrawNo ? `${store.countedFromDrawNo}회부터 ` : ''}1등이나 2등이 나온 적이 없어요.
-          </p>
-        )}
+      <div className="mt-2 mb-1.5">
+        <WinCountCard store={store} showLastWin />
       </div>
-      <div className="mt-auto grid shrink-0 auto-cols-fr grid-flow-col gap-2.5">
+      {/* 화면이 낮으면 내용만 스크롤되고 버튼은 늘 보이게 아래에 붙인다. */}
+      <div className="sticky bottom-0 mt-auto grid shrink-0 auto-cols-fr grid-flow-col gap-2.5 bg-white pt-2.5 pb-4">
         <OutlineLink large to={`/stores/${store.storeId}`}>
           상세 보기
         </OutlineLink>

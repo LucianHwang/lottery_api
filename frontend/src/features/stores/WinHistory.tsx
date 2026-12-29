@@ -5,12 +5,13 @@ import { winLabels } from '../../shared/lib/winLabels.ts'
 import { ChevronIcon } from '../../shared/ui/ChevronIcon.tsx'
 import { OutlineButton } from '../../shared/ui/OutlineButton.tsx'
 import type { StoreDetail } from './api.ts'
+import { WinCountCard } from './WinCountCard.tsx'
 
 const PREVIEW_COUNT = 10
 
 /** 이 판매점에서 1등이나 2등이 나온 회차들. 누르면 그 회차로 간다. */
 export function WinHistory({ store }: { store: StoreDetail }) {
-  const { winHistories, firstWinCount, secondWinCount, countedFromDrawNo } = store
+  const { winHistories } = store
   const [showAll, setShowAll] = useHistoryState('showAll', false)
   const topRef = useRef<HTMLElement>(null)
   const visible = showAll ? winHistories : winHistories.slice(0, PREVIEW_COUNT)
@@ -24,19 +25,8 @@ export function WinHistory({ store }: { store: StoreDetail }) {
   return (
     <section ref={topRef} className="border-t-8 border-band pt-4 pb-6">
       <div className="px-5">
-        <h2 className="text-[19px] font-bold">당첨 이력</h2>
-        {winHistories.length > 0 ? (
-          <>
-            <p className="mt-1 text-[17px] font-bold text-brand">
-              1등 {firstWinCount}건 · 2등 {secondWinCount}건
-            </p>
-            <p className="text-sm text-sub">{countedFromDrawNo}회부터 센 결과예요.</p>
-          </>
-        ) : (
-          <p className="mt-1 text-sub">
-            {countedFromDrawNo ? `${countedFromDrawNo}회부터 ` : ''}1등이나 2등이 나온 적이 없어요.
-          </p>
-        )}
+        <h2 className="mb-2.5 text-[19px] font-bold">당첨 이력</h2>
+        <WinCountCard store={store} />
       </div>
       <ul className="mt-1.5">
         {visible.map(({ drawNo, rank, wins }) => (

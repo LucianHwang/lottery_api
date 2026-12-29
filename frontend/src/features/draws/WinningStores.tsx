@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { winLabels } from '../../shared/lib/winLabels.ts'
 import { OutlineButton } from '../../shared/ui/OutlineButton.tsx'
 import { SmallSelect } from '../../shared/ui/SmallSelect.tsx'
 import { useWinningStores, type Draw, type WinningStore } from './api.ts'
@@ -6,7 +7,6 @@ import { useWinningStores, type Draw, type WinningStore } from './api.ts'
 const RANKS = [1, 2] as const
 const PREVIEW_COUNT = 5
 const ONLINE = '인터넷'
-const SELECTION_LABEL = { AUTO: '자동', MANUAL: '수동', SEMI_AUTO: '반자동', UNKNOWN: '' }
 
 interface WinningStoresProps {
   draw: Draw
@@ -108,20 +108,12 @@ function StoreItem({ store }: { store: WinningStore }) {
         <p className="text-sm text-sub">{store.online ? '온라인 구매' : store.address}</p>
       </div>
       <div className="shrink-0 text-right text-[15px]">
-        {winLabels(store).map((label) => (
+        {winLabels(store.wins).map((label) => (
           <p key={label}>{label}</p>
         ))}
       </div>
     </li>
   )
-}
-
-/** "자동", 여러 건이면 "수동 5건". 구매 방식을 모르는 한 건은 적을 것이 없다. */
-function winLabels({ wins }: WinningStore): string[] {
-  const total = wins.reduce((sum, win) => sum + win.count, 0)
-  return wins
-    .map((win) => `${SELECTION_LABEL[win.selectionType]} ${total > 1 ? `${win.count}건` : ''}`.trim())
-    .filter(Boolean)
 }
 
 /** 고른 지역의 당첨 건수. 한 판매점에서 여러 건이 나올 수 있어 점포 수와 다르다. */

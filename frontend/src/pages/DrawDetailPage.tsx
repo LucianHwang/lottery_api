@@ -10,7 +10,7 @@ import { Message } from '../shared/ui/Message.tsx'
 import { OutlineLink } from '../shared/ui/OutlineLink.tsx'
 import { PrimaryLink } from '../shared/ui/PrimaryLink.tsx'
 
-/** 회차 하나. 내 당첨 결과에서 넘어오거나 주소로 바로 연다. */
+/** 회차 하나. 내 당첨 결과나 판매점의 당첨 이력에서 넘어오거나 주소로 바로 연다. */
 export function DrawDetailPage() {
   const { drawNo = '' } = useParams()
   // 숫자가 아닌 주소는 서버에 묻지 않는다.
@@ -20,7 +20,7 @@ export function DrawDetailPage() {
     <>
       <title>{`${valid ? `${drawNo}회 당첨번호` : '회차 정보'} | LottoMate`}</title>
       <header className="flex h-14 items-center px-2">
-        <BackLink to="/draws" from={['/my/results']} />
+        <BackLink to="/draws" from={['/my/results', '/stores/']} />
       </header>
       {valid ? <DrawContent drawNo={Number(drawNo)} /> : <NotFound />}
     </>

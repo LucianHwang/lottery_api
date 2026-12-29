@@ -14,11 +14,11 @@ const iconProps = {
   strokeLinejoin: 'round',
 } as const
 
-// section은 이 주소로 시작하는 화면에서 탭을 선택된 모양으로 보여준다는 뜻이다.
-const TABS: { to: string; section: string; label: string; icon: ReactNode }[] = [
+// sections는 이 주소들로 시작하는 화면에서 탭을 선택된 모양으로 보여준다는 뜻이다.
+const TABS: { to: string; sections: string[]; label: string; icon: ReactNode }[] = [
   {
     to: '/map',
-    section: '/map',
+    sections: ['/map', '/stores/'],
     label: '지도',
     icon: (
       <svg {...iconProps}>
@@ -29,7 +29,7 @@ const TABS: { to: string; section: string; label: string; icon: ReactNode }[] = 
   },
   {
     to: '/draws',
-    section: '/draws',
+    sections: ['/draws'],
     label: '회차',
     icon: (
       <svg {...iconProps}>
@@ -41,7 +41,7 @@ const TABS: { to: string; section: string; label: string; icon: ReactNode }[] = 
   },
   {
     to: '/my/numbers',
-    section: '/my/',
+    sections: ['/my/'],
     label: '내 번호',
     icon: (
       <svg {...iconProps}>
@@ -52,7 +52,7 @@ const TABS: { to: string; section: string; label: string; icon: ReactNode }[] = 
   },
   {
     to: '/settings',
-    section: '/settings',
+    sections: ['/settings'],
     label: '설정',
     icon: (
       <svg {...iconProps}>
@@ -76,19 +76,22 @@ export function AppLayout() {
         aria-label="하단 메뉴"
         className="sticky bottom-0 grid grid-cols-4 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]"
       >
-        {TABS.map((tab) => (
-          <Link
-            key={tab.to}
-            to={tab.to}
-            aria-current={pathname === tab.to ? 'page' : pathname.startsWith(tab.section) ? 'true' : undefined}
-            className={`flex h-[58px] flex-col items-center justify-center gap-0.5 text-[13px] ${
-              pathname.startsWith(tab.section) ? 'font-bold text-brand' : 'font-medium text-sub'
-            }`}
-          >
-            {tab.icon}
-            {tab.label}
-          </Link>
-        ))}
+        {TABS.map((tab) => {
+          const selected = tab.sections.some((section) => pathname.startsWith(section))
+          return (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              aria-current={pathname === tab.to ? 'page' : selected ? 'true' : undefined}
+              className={`flex h-[58px] flex-col items-center justify-center gap-0.5 text-[13px] ${
+                selected ? 'font-bold text-brand' : 'font-medium text-sub'
+              }`}
+            >
+              {tab.icon}
+              {tab.label}
+            </Link>
+          )
+        })}
       </nav>
     </div>
   )

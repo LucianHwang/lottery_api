@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { hasCode } from '../../shared/api/client.ts'
-import { filledClass } from '../../shared/ui/buttonClass.ts'
 import { LoadError } from '../../shared/ui/LoadError.tsx'
 import { Message } from '../../shared/ui/Message.tsx'
+import { OutlineLink } from '../../shared/ui/OutlineLink.tsx'
 import { useStore, type StoreDetail } from './api.ts'
+import { DirectionsLink } from './DirectionsLink.tsx'
 import { formatDistance } from './storeLabels.ts'
 
 interface SelectedStoreProps {
@@ -84,16 +85,12 @@ function StoreInfo({ store, distanceMeters }: { store: StoreDetail; distanceMete
           </p>
         )}
       </div>
-      {store.latitude != null && store.longitude != null && (
-        <a
-          href={`https://map.kakao.com/link/to/${encodeURIComponent(store.storeName)},${store.latitude},${store.longitude}`}
-          target="_blank"
-          rel="noreferrer"
-          className={`${filledClass()} mt-auto shrink-0`}
-        >
-          카카오맵으로 길찾기
-        </a>
-      )}
+      <div className="mt-auto grid shrink-0 auto-cols-fr grid-flow-col gap-2.5">
+        <OutlineLink large to={`/stores/${store.storeId}`}>
+          상세 보기
+        </OutlineLink>
+        <DirectionsLink store={store}>길찾기</DirectionsLink>
+      </div>
     </div>
   )
 }

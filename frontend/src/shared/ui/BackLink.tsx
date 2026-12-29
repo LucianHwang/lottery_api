@@ -5,7 +5,7 @@ import { previousScreen } from '../lib/screenHistory.ts'
 type Props = {
   /** 돌아갈 화면 */
   to: string
-  /** 여기에서 왔다면 `to` 대신 돌아갈 화면 */
+  /** 여기에서 왔다면 `to` 대신 돌아갈 화면. `/`로 끝나면 그 아래의 모든 화면이다. */
   from?: string[]
   state?: unknown
 }
@@ -21,7 +21,8 @@ export function BackLink({ to, from = [], state }: Props) {
     // 새 탭으로 열기는 링크의 원래 동작에 맡긴다.
     if (event.metaKey || event.ctrlKey || event.shiftKey) return
     const previous = previousScreen()
-    if (previous === undefined || ![to, ...from].includes(previous)) return
+    if (previous === undefined) return
+    if (![to, ...from].some((path) => (path.endsWith('/') ? previous.startsWith(path) : previous === path))) return
     event.preventDefault()
     navigate(-1)
   }

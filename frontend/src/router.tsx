@@ -17,6 +17,7 @@ import { SettingsPage } from './pages/SettingsPage.tsx'
 import { SignupCompletePage } from './pages/SignupCompletePage.tsx'
 import { SignupPage } from './pages/SignupPage.tsx'
 import { StartPage } from './pages/StartPage.tsx'
+import { StoreDetailPage } from './pages/StoreDetailPage.tsx'
 import { WithdrawalPage } from './pages/WithdrawalPage.tsx'
 import { AppLayout } from './shared/ui/AppLayout.tsx'
 import { RootLayout } from './shared/ui/RootLayout.tsx'
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/map', element: <MapPage /> },
+          { path: '/stores/:storeId', element: <StoreDetailPage /> },
           { path: '/draws', element: <DrawsPage /> },
           { path: '/draws/:drawNo', element: <DrawDetailPage /> },
           {

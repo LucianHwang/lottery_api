@@ -253,7 +253,7 @@ CREATE INDEX idx_lotto_draws_draw_status
 
 내 번호의 4등과 5등 당첨 판정은 그대로 한다. 당첨금은 5만 원과 5천 원으로 고정이다.
 
-회차는 1000회부터, 당첨점은 1100회부터 최신 회차까지 채우려면 `backend/`에서 아래 명령을 실행한다. 이미 저장된 회차는 갱신하고, 당첨점은 없는 회차만 최근 회차부터 채운다. 당첨점은 2초에 한 회차씩 받으므로 처음에는 5분 넘게 걸린다. 도중에 접속이 막혀 멈추면 나중에 다시 실행한다.
+회차와 당첨점을 262회부터 최신 회차까지 채우려면 `backend/`에서 아래 명령을 실행한다. 이미 저장된 회차는 갱신하고, 당첨점은 없는 회차만 최근 회차부터 채운다. 당첨점은 2초에 한 회차씩 받으므로 처음에는 30분 넘게 걸린다. 도중에 접속이 막혀 멈추면 나중에 다시 실행한다.
 
 ```bash
 ./gradlew bootRun --args='--app.draw-backfill.enabled=true'
@@ -399,7 +399,7 @@ CREATE UNIQUE INDEX ux_batch_job_history_success
 | phone_number | VARCHAR(50) | N | 전화번호 | shpTelno |
 | region | VARCHAR(50) | Y | 시/도 | region, tm1BplcLctnAddr |
 | eupmyeondong | VARCHAR(100) | N | 읍/면/동. 도로명 주소에는 없어 동 이름으로 검색할 때 쓴다 | tm3BplcLctnAddr |
-| address | VARCHAR(500) | Y | 도로명 주소. 없으면 지번 주소 | shpAddr, bplcRdnmDaddr |
+| address | VARCHAR(500) | Y | 도로명 주소. 없으면 지번 주소. 폐점해서 주소가 없으면 당첨 당시 주소 | shpAddr, befAddr, bplcRdnmDaddr |
 | latitude | NUMERIC(10, 7) | N | 위도. 예전 회차에 빠진 값이 있을 수 있어 비워 둘 수 있게 함 **[변경]** | shpLat |
 | longitude | NUMERIC(10, 7) | N | 경도 | shpLot |
 | is_online | BOOLEAN | Y | 온라인 판매처 여부 **[변경]** | |
@@ -449,14 +449,14 @@ CREATE UNIQUE INDEX ux_lottery_stores_source_store_id
 | selection_type_text | VARCHAR(30) | N | 자동, 수동, 반자동 | atmtPsvYnTxt |
 | win_count | INTEGER | Y | 같은 판매점 당첨 건수 | 같은 조합의 행 수 **[변경]** |
 | store_name_snapshot | VARCHAR(200) | Y | 저장할 때의 판매점명 **[변경]** | shpNm |
-| store_address_snapshot | VARCHAR(500) | Y | 저장할 때의 주소 **[변경]** | shpAddr |
+| store_address_snapshot | VARCHAR(500) | Y | 저장할 때의 주소. 폐점해서 없으면 당첨 당시 주소 **[변경]** | shpAddr, befAddr |
 | raw_response | JSONB | N | 외부 API 원본 응답. 합친 행을 배열로 저장 **[변경]** | |
 | created_at | TIMESTAMPTZ | Y | 생성 시각 | |
 
 * 유니크 기준은 원문대로 `draw_no, store_id, winning_rank, selection_type`이다.
 * **[변경]** 같은 조합이 여러 번 나오면 버리지 않고 `win_count`에 행 수를 저장한다. 다시 수집할 때는 더하지 않고 새 값으로 덮어쓴다.
 * **[변경]** 여러 행이 하나로 합쳐지므로 `external_row_no`를 없앴다.
-* **[변경]** 1100회부터 저장한다. 당첨 건수가 `lotto_draws`의 1등, 2등 당첨자 수와 같을 때만 저장한다.
+* **[변경]** 262회부터 저장한다. 당첨 건수가 `lotto_draws`의 1등, 2등 당첨자 수와 같을 때만 저장한다. 동행복권 목록에 2등 한 건이 빠져 있는 572회는 예외로 52건만 저장한다.
 
 ```sql
 -- 회차별 1등, 2등 당첨 판매점. 같은 판매점이 같은 방식으로 여러 번 당첨되면 win_count에 합친다.

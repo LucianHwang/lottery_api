@@ -72,7 +72,7 @@ function NotFound() {
   return (
     <Message
       title="회차 정보가 없어요"
-      description="1000회부터 볼 수 있어요. 방금 추첨한 회차라면 잠시 후 다시 확인해 주세요."
+      description="262회부터 볼 수 있어요. 방금 추첨한 회차라면 잠시 후 다시 확인해 주세요."
     >
       <OutlineLink to="/draws">최신 회차 보기</OutlineLink>
     </Message>

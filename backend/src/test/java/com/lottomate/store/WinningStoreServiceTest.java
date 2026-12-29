@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -55,6 +56,20 @@ class WinningStoreServiceTest {
         verify(lotteryStoreRepository).saveAll(stores.capture());
         assertThat(stores.getValue()).hasSize(2).contains(stored);
         assertThat(stored.getRegion()).isEqualTo("서울");
+    }
+
+    @Test
+    @DisplayName("뒤 회차의 당첨 기록이 있는 판매점은 예전 회차의 정보로 덮어쓰지 않는다")
+    void keepsLatestStoreInfo() {
+        LotteryStore stored = new LotteryStore("100");
+        stored.update(new FetchedWinningStore("100", "판매점 100", null, "울산", "울산 남구 야음동 828-18",
+                BigDecimal.ONE, BigDecimal.ONE, 1, "Q", null, "{}"));
+        given(lotteryStoreRepository.findBySourceStoreIdIn(any())).willReturn(List.of(stored));
+        given(winningStoreRepository.findSourceStoreIdsWonAfter(Set.of("100"), 262)).willReturn(Set.of("100"));
+
+        service.replaceAll(262, List.of(fetched("100", 1, "Q")));
+
+        assertThat(stored.getAddress()).isEqualTo("울산 남구 야음동 828-18");
     }
 
     @Test

@@ -46,7 +46,7 @@ public class WinningStoreService {
     @Transactional
     public void replaceAll(int drawNo, List<FetchedWinningStore> fetchedStores) {
         winningStoreRepository.deleteByDrawNo(drawNo);
-        Map<String, LotteryStore> stores = saveStores(fetchedStores);
+        Map<String, LotteryStore> stores = saveStores(drawNo, fetchedStores);
         winningStoreRepository.saveAll(fetchedStores.stream()
                 .collect(Collectors.groupingBy(
                         fetched -> List.of(fetched.sourceStoreId(), fetched.rank(), fetched.selectionType()),
@@ -56,15 +56,19 @@ public class WinningStoreService {
                 .toList());
     }
 
-    private Map<String, LotteryStore> saveStores(List<FetchedWinningStore> fetchedStores) {
+    /** 폐점한 판매점은 회차마다 당첨 당시 주소가 다르다. 예전 회차를 나중에 채워도 가장 최근 회차의 정보가 남게 한다. */
+    private Map<String, LotteryStore> saveStores(int drawNo, List<FetchedWinningStore> fetchedStores) {
         Set<String> sourceIds = fetchedStores.stream()
                 .map(FetchedWinningStore::sourceStoreId)
                 .collect(Collectors.toSet());
         Map<String, LotteryStore> stores = lotteryStoreRepository.findBySourceStoreIdIn(sourceIds).stream()
                 .collect(Collectors.toMap(LotteryStore::getSourceStoreId, Function.identity()));
-        fetchedStores.forEach(fetched -> stores
-                .computeIfAbsent(fetched.sourceStoreId(), LotteryStore::new)
-                .update(fetched));
+        Set<String> wonLater = winningStoreRepository.findSourceStoreIdsWonAfter(sourceIds, drawNo);
+        fetchedStores.stream()
+                .filter(fetched -> !wonLater.contains(fetched.sourceStoreId()))
+                .forEach(fetched -> stores
+                        .computeIfAbsent(fetched.sourceStoreId(), LotteryStore::new)
+                        .update(fetched));
         lotteryStoreRepository.saveAll(stores.values());
         return stores;
     }

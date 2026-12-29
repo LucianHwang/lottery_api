@@ -22,6 +22,13 @@ public interface WinningStoreRepository extends JpaRepository<WinningStore, Long
     @Query("select distinct w.drawNo from WinningStore w where w.drawNo in :drawNos")
     Set<Integer> findDrawNosWithStores(Collection<Integer> drawNos);
 
+    /** 주어진 판매점 중 {@code drawNo}보다 뒤 회차의 당첨 기록이 있는 판매점의 동행복권 ID */
+    @Query("""
+            select distinct s.sourceStoreId from WinningStore w join w.store s
+            where s.sourceStoreId in :sourceStoreIds and w.drawNo > :drawNo
+            """)
+    Set<String> findSourceStoreIdsWonAfter(Collection<String> sourceStoreIds, int drawNo);
+
     List<WinningStore> findByStoreIdOrderByDrawNoDescWinningRankAsc(Long storeId);
 
     /** 당첨점이 저장된 첫 회차 */

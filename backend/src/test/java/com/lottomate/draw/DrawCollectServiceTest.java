@@ -27,10 +27,10 @@ class DrawCollectServiceTest {
     private final DrawCollectService service = new DrawCollectService(client, drawService, clock);
 
     @Test
-    @DisplayName("전체 수집은 1000회부터 한국 날짜 기준 최신 회차까지 가져와 저장한다")
+    @DisplayName("전체 수집은 262회부터 한국 날짜 기준 최신 회차까지 가져와 저장한다")
     void collectsUpToLatestDraw() {
         List<FetchedDraw> fetched = List.of(fetched(1255));
-        given(client.fetch(1000, 1256)).willReturn(fetched);
+        given(client.fetch(262, 1256)).willReturn(fetched);
 
         service.collectAll();
 
@@ -69,10 +69,10 @@ class DrawCollectServiceTest {
     }
 
     @Test
-    @DisplayName("저장된 회차가 없으면 1000회부터 가져온다")
+    @DisplayName("저장된 회차가 없으면 262회부터 가져온다")
     void startsFromFirstDrawWhenEmpty() {
         given(drawService.findLatestDrawNo()).willReturn(Optional.empty());
-        given(client.fetch(1000, 1256)).willReturn(List.of(fetched(1256)));
+        given(client.fetch(262, 1256)).willReturn(List.of(fetched(1256)));
 
         assertThat(service.collectUpTo(1256)).isTrue();
     }

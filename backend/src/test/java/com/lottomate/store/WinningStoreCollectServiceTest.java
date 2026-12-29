@@ -43,7 +43,7 @@ class WinningStoreCollectServiceTest {
     @BeforeEach
     void threeDrawsWithOneFirstAndTwoSecondWinners() {
         WinnerCounts winners = new WinnerCounts(1, 2, 3000);
-        given(drawService.findWinnerCounts(1100, 1256)).willReturn(Map.of(1254, winners, 1255, winners, 1256, winners));
+        given(drawService.findWinnerCounts(262, 1256)).willReturn(Map.of(1254, winners, 1255, winners, 1256, winners));
     }
 
     @Test
@@ -68,6 +68,18 @@ class WinningStoreCollectServiceTest {
 
         assertThat(service.collectUpTo(1256)).isFalse();
         verify(winningStoreService, never()).replaceAll(anyInt(), any());
+    }
+
+    @Test
+    @DisplayName("동행복권 목록에 원래 빠진 당첨점이 있는 572회는 있는 것만 저장한다")
+    void savesKnownIncompleteDraw() {
+        List<FetchedWinningStore> incomplete = List.of(win(1), win(2));
+        given(drawService.findWinnerCounts(262, 572)).willReturn(Map.of(572, new WinnerCounts(1, 2, 3000)));
+        given(winningStoreService.findDrawNosWithStores(any())).willReturn(Set.of());
+        given(client.fetch(572)).willReturn(incomplete);
+
+        assertThat(service.collectUpTo(572)).isTrue();
+        verify(winningStoreService).replaceAll(572, incomplete);
     }
 
     @Test

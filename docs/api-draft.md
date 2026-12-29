@@ -180,7 +180,7 @@ Authorization: Bearer {Supabase access token}
 
 **[변경]** 추첨 전 회차도 에러가 아니라 정상 응답으로 돌려주고, `drawStatus`에 `NOT_DRAWN`을 담는다. 이때 `numbers`, `bonusNumber`, `prizes`, `winnerCounts`는 `null`이다. 화면은 `drawStatus`를 보고 번호와 당첨금 대신 아직 추첨 전이라고 보여준다.
 
-**[변경]** 1차에는 1000회부터 저장한다. 저장되지 않은 회차는 `DRAW_NOT_FOUND`를 반환한다. 추첨은 끝났지만 결과를 아직 저장하지 못한 회차도 같다.
+**[변경]** 1차에는 262회부터 저장한다. 저장되지 않은 회차는 `DRAW_NOT_FOUND`를 반환한다. 추첨은 끝났지만 결과를 아직 저장하지 못한 회차도 같다.
 
 | 코드 | 설명 |
 |---|---|
@@ -497,7 +497,7 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
   "active": true,
   "firstWinCount": 11,
   "secondWinCount": 49,
-  "countedFromDrawNo": 1100,
+  "countedFromDrawNo": 262,
   "winHistories": [
     { "drawNo": 1255, "rank": 2, "wins": [{ "selectionType": "AUTO", "count": 2 }] }
   ]

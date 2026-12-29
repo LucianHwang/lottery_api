@@ -77,7 +77,7 @@ public class LotteryStore {
         this.online = ONLINE_STORE_ID.equals(sourceStoreId);
     }
 
-    /** 동행복권은 예전 회차를 조회해도 판매점의 지금 정보를 주므로, 회차와 상관없이 덮어쓴다. */
+    /** 당첨 기록에 담긴 판매점 정보로 바꾼다. 폐점한 판매점은 당첨 당시 주소라서 가장 최근 회차의 정보로만 호출한다. */
     public void update(FetchedWinningStore fetched) {
         this.storeName = fetched.storeName();
         this.phoneNumber = fetched.phoneNumber();

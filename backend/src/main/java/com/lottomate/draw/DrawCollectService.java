@@ -15,8 +15,8 @@ import com.lottomate.draw.external.FetchedDraw;
 @Service
 public class DrawCollectService {
 
-    /** 저장하는 첫 회차(docs/decisions.md P4) */
-    static final int FIRST_DRAW_NO = 1000;
+    /** 저장하는 첫 회차. 당첨점을 볼 수 있는 첫 회차와 맞춘다(docs/decisions.md P4). */
+    static final int FIRST_DRAW_NO = 262;
 
     private static final Logger log = LoggerFactory.getLogger(DrawCollectService.class);
 
@@ -30,7 +30,7 @@ public class DrawCollectService {
         this.clock = clock;
     }
 
-    /** 1000회부터 최신 회차까지 모두 가져와 저장한다. 이미 저장된 회차는 같은 줄을 갱신하므로 여러 번 실행해도 된다. */
+    /** 262회부터 최신 회차까지 모두 가져와 저장한다. 이미 저장된 회차는 같은 줄을 갱신하므로 여러 번 실행해도 된다. */
     public void collectAll() {
         int lastDrawNo = DrawCalendar.lastDrawNoOn(LocalDate.now(clock));
         List<FetchedDraw> fetched = drawApiClient.fetch(FIRST_DRAW_NO, lastDrawNo);

@@ -20,8 +20,11 @@ import com.lottomate.store.external.WinningStoreApiClient;
 @Service
 public class WinningStoreCollectService {
 
-    /** 당첨점을 저장하는 첫 회차(docs/decisions.md) */
-    static final int FIRST_DRAW_NO = 1100;
+    /** 당첨점을 저장하는 첫 회차. 동행복권이 262회부터 알려준다(docs/decisions.md). */
+    static final int FIRST_DRAW_NO = 262;
+
+    /** 동행복권 목록에 당첨점이 빠져 있어 건수가 맞지 않는 회차. 572회 2등은 53명인데 52건만 온다. 있는 것만 저장한다. */
+    private static final Set<Integer> INCOMPLETE_DRAW_NOS = Set.of(572);
 
     private static final Logger log = LoggerFactory.getLogger(WinningStoreCollectService.class);
 
@@ -39,7 +42,7 @@ public class WinningStoreCollectService {
     }
 
     /**
-     * {@code targetDrawNo}회부터 1100회까지 거슬러 가며 당첨점이 없는 회차를 채운다. 회차 결과가 저장된 회차만 대상이다.
+     * {@code targetDrawNo}회부터 262회까지 거슬러 가며 당첨점이 없는 회차를 채운다. 회차 결과가 저장된 회차만 대상이다.
      *
      * @return {@code targetDrawNo}회의 당첨점이 저장돼 있으면 true, 아직 다 올라오지 않았으면 false
      */
@@ -63,12 +66,14 @@ public class WinningStoreCollectService {
         return targetStored;
     }
 
-    /** 추첨 직후 일부만 올라온 목록을 저장하지 않도록, 당첨 건수가 당첨자 수와 같을 때만 저장한다. */
+    /** 추첨 직후 일부만 올라온 목록을 저장하지 않도록, 당첨 건수가 당첨자 수와 같을 때만 저장한다. 원래 빠져 있는 회차는 예외다. */
     private boolean collect(int drawNo, WinnerCounts winners) {
         List<FetchedWinningStore> fetched = winningStoreApiClient.fetch(drawNo);
         long rank1 = fetched.stream().filter(store -> store.rank() == 1).count();
         long rank2 = fetched.stream().filter(store -> store.rank() == 2).count();
-        if (rank1 != winners.rank1() || rank2 != winners.rank2()) {
+        boolean complete = rank1 == winners.rank1() && rank2 == winners.rank2();
+        boolean knownIncomplete = INCOMPLETE_DRAW_NOS.contains(drawNo) && !fetched.isEmpty();
+        if (!complete && !knownIncomplete) {
             log.warn("{}회 당첨점을 저장하지 않았다. 1등 {}건(당첨자 {}명), 2등 {}건(당첨자 {}명)", drawNo,
                     rank1, winners.rank1(), rank2, winners.rank2());
             return false;

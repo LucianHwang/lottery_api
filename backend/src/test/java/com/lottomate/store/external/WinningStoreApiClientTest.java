@@ -25,7 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
 class WinningStoreApiClientTest {
 
     private static final String URL =
-            "https://lotto.test/wnprchsplcsrch/selectLtWnShp.do?srchWnShpRnk=3&srchLtEpsd=1255";
+            "https://lotto.test/wnprchsplcsrch/selectLtWnShp.do?srchWnShpRnk=all&srchLtEpsd=1255";
 
     private final RestClient.Builder builder = RestClient.builder().baseUrl("https://lotto.test");
     private final MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
@@ -50,6 +50,34 @@ class WinningStoreApiClientTest {
             assertThat(store.latitude()).isEqualByComparingTo("35.157");
             assertThat(store.longitude()).isEqualByComparingTo("129.056");
             assertThat(store.rawResponse()).startsWith("{").contains("\"ltShpId\":\"12600095\"");
+        });
+    }
+
+    @Test
+    @DisplayName("폐점해서 지금 주소가 없는 판매점은 당첨 당시 주소와 그 시/도를 쓴다")
+    void usesAddressAtWinForClosedStore() {
+        respond("""
+                {"data":{"total":1,"list":[{"shpNm":"울트라복권방","shpAddr":"    김밥천국 내","region":" ",
+                "befAddr":"울산 남구 삼산동  192-1","atmtPsvYn":"N","ltShpId":"1","wnShpRnk":2,
+                "shpLat":35.523354,"shpLot":129.3}]}}""");
+
+        assertThat(client.fetch(1255)).singleElement().satisfies(store -> {
+            assertThat(store.region()).isEqualTo("울산");
+            assertThat(store.address()).isEqualTo("울산 남구 삼산동 192-1");
+        });
+    }
+
+    @Test
+    @DisplayName("지역은 있는데 주소만 없는 판매점도 당첨 당시 주소를 쓴다")
+    void usesAddressAtWinWhenOnlyAddressIsMissing() {
+        respond("""
+                {"data":{"total":1,"list":[{"shpNm":"GS25(삼익)","shpAddr":null,"region":"대구",
+                "befAddr":"대구 서구 내당동  300-1","atmtPsvYn":"N","ltShpId":"1","wnShpRnk":2,
+                "shpLat":35.862475,"shpLot":128.550627}]}}""");
+
+        assertThat(client.fetch(1255)).singleElement().satisfies(store -> {
+            assertThat(store.region()).isEqualTo("대구");
+            assertThat(store.address()).isEqualTo("대구 서구 내당동 300-1");
         });
     }
 

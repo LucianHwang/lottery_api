@@ -7,7 +7,7 @@ import { PrimaryLink } from '../shared/ui/PrimaryLink.tsx'
 // 저장한 번호가 어떻게 확인되는지 보여주는 예시. 당첨번호는 실제 1254회 결과다.
 const EXAMPLE = { numbers: [24, 33, 36, 39, 41, 43], bonusNumber: 23, mine: [7, 18, 24, 33, 41, 45], matched: [24, 33, 41] }
 
-/** 로그인하지 않은 사람이 처음 보는 소개 화면 */
+/** 소개 화면. 지금은 연결된 곳이 없고, 앱을 만들면 처음 실행할 때 보여준다. */
 export function LandingPage() {
   const session = useSession()
 

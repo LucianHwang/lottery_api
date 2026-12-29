@@ -54,7 +54,7 @@ public class BatchJobHistory {
     protected BatchJobHistory() {
     }
 
-    private BatchJobHistory(BatchJobName jobName, int drawNo, int attemptNo, OffsetDateTime startedAt) {
+    private BatchJobHistory(BatchJobName jobName, Integer drawNo, int attemptNo, OffsetDateTime startedAt) {
         this.jobName = jobName;
         this.drawNo = drawNo;
         this.attemptNo = attemptNo;
@@ -62,7 +62,8 @@ public class BatchJobHistory {
         this.status = BatchJobStatus.RUNNING;
     }
 
-    public static BatchJobHistory start(BatchJobName jobName, int drawNo, int attemptNo, OffsetDateTime startedAt) {
+    /** @param drawNo 회차와 상관없는 작업이면 null */
+    public static BatchJobHistory start(BatchJobName jobName, Integer drawNo, int attemptNo, OffsetDateTime startedAt) {
         return new BatchJobHistory(jobName, drawNo, attemptNo, startedAt);
     }
 
@@ -78,6 +79,10 @@ public class BatchJobHistory {
 
     public BatchJobName getJobName() {
         return jobName;
+    }
+
+    public Integer getDrawNo() {
+        return drawNo;
     }
 
     public BatchJobStatus getStatus() {

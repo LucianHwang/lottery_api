@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.lottomate.store.external.FetchedStore;
 import com.lottomate.store.external.FetchedWinningStore;
 
 /** 판매점 */
@@ -40,6 +41,10 @@ public class LotteryStore {
     @Column(nullable = false, length = 50)
     private String region;
 
+    /** 읍/면/동. 전국 판매점 목록에만 있어서 당첨 기록으로만 저장된 판매점은 비어 있다. */
+    @Column(length = 100)
+    private String eupmyeondong;
+
     @Column(nullable = false, length = 500)
     private String address;
 
@@ -51,6 +56,10 @@ public class LotteryStore {
 
     @Column(name = "is_online", nullable = false, updatable = false)
     private boolean online;
+
+    /** 지금 로또를 파는지. 전국 판매점을 수집할 때만 바뀐다. */
+    @Column(name = "is_active", nullable = false)
+    private boolean active;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
@@ -78,6 +87,22 @@ public class LotteryStore {
         this.longitude = fetched.longitude();
     }
 
+    /** 전국 판매점 목록에 있는 판매점의 정보로 바꾼다. */
+    public void activate(FetchedStore fetched) {
+        this.storeName = fetched.storeName();
+        this.phoneNumber = fetched.phoneNumber();
+        this.region = fetched.region();
+        this.eupmyeondong = fetched.eupmyeondong();
+        this.address = fetched.address();
+        this.latitude = fetched.latitude();
+        this.longitude = fetched.longitude();
+        this.active = true;
+    }
+
+    public void deactivate() {
+        this.active = false;
+    }
+
     public Long getId() {
         return id;
     }
@@ -90,7 +115,15 @@ public class LotteryStore {
         return region;
     }
 
+    public String getAddress() {
+        return address;
+    }
+
     public boolean isOnline() {
         return online;
+    }
+
+    public boolean isActive() {
+        return active;
     }
 }

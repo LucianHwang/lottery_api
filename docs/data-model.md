@@ -42,7 +42,7 @@
 * 기본키는 `BIGSERIAL` 기반 `id`를 쓴다. **[변경]** `members.id`만 예외로, Supabase 토큰의 `sub`와 같은 UUID를 쓴다.
 * **[변경]** `auth.users`에는 외래키를 걸지 않는다.
 * 주요 테이블은 `created_at`, `updated_at`을 가진다.
-* `members`, `member_lotto_numbers`, `member_locations`, `lottery_stores`는 실제 삭제 대신 `deleted_at`을 기록한다.
+* `members`, `member_lotto_numbers`, `member_locations`는 실제 삭제 대신 `deleted_at`을 기록한다.
 * 스키마는 Flyway로만 바꾸고, `ddl-auto`는 `validate`로 둔다.
 
 ---
@@ -352,6 +352,7 @@ CREATE INDEX idx_member_lotto_results_member_draw
 | FETCH_LOTTO_DRAW | 1차 |
 | CHECK_USER_LOTTO_RESULT | 1차 |
 | FETCH_WINNING_STORES | 1차 **[변경]** |
+| FETCH_LOTTERY_STORES. 회차와 상관없어 `draw_no`를 비워 둔다 | 2차 **[변경]** |
 | SEND_LOTTO_RESULT_NOTIFICATION | 푸시 도입 시점 |
 | SEND_NEARBY_WINNING_STORE_NOTIFICATION | 3차 |
 
@@ -388,37 +389,29 @@ CREATE UNIQUE INDEX ux_batch_job_history_success
 
 ## lottery_stores
 
-**[변경]** 회차 화면에 당첨점을 보여주려고 1차로 앞당겼다. 지금 만든 컬럼은 아래 SQL과 같고, 나머지는 지도 기능(2차)에서 추가한다.
+**[변경]** 회차 화면에 당첨점을 보여주려고 1차로 앞당겼다. 2차에서 `eupmyeondong`과 `is_active`를 추가했다.
 
 | 컬럼 | 타입 | 필수 | 설명 | 외부 필드 |
 |---|---|:-:|---|---|
 | id | BIGSERIAL | Y | 판매점 ID | |
 | source_store_id | VARCHAR(100) | Y | 외부 판매점 ID | ltShpId |
-| store_name | VARCHAR(200) | Y | 판매점명 | shpNm |
+| store_name | VARCHAR(200) | Y | 판매점명 | shpNm, conmNm |
 | phone_number | VARCHAR(50) | N | 전화번호 | shpTelno |
-| region | VARCHAR(50) | Y | 원본 region | region |
-| sido | VARCHAR(50) | N | 시/도 | region |
-| sigungu | VARCHAR(80) | N | 시/군/구 | shpAddr에서 추출 **[변경]** |
-| eupmyeondong | VARCHAR(100) | N | 읍/면/동 | |
-| address | VARCHAR(500) | Y | 전체 주소 | shpAddr |
-| road_address | VARCHAR(500) | N | 도로명 주소 | |
+| region | VARCHAR(50) | Y | 시/도 | region, tm1BplcLctnAddr |
+| eupmyeondong | VARCHAR(100) | N | 읍/면/동. 도로명 주소에는 없어 동 이름으로 검색할 때 쓴다 | tm3BplcLctnAddr |
+| address | VARCHAR(500) | Y | 도로명 주소. 없으면 지번 주소 | shpAddr, bplcRdnmDaddr |
 | latitude | NUMERIC(10, 7) | N | 위도. 예전 회차에 빠진 값이 있을 수 있어 비워 둘 수 있게 함 **[변경]** | shpLat |
 | longitude | NUMERIC(10, 7) | N | 경도 | shpLot |
-| location | GEOGRAPHY(POINT, 4326) | Y | 위치 | shpLat + shpLot |
-| first_win_count | INTEGER | Y | 누적 1등 당첨 횟수 | |
-| second_win_count | INTEGER | Y | 누적 2등 당첨 횟수 | |
-| last_win_draw_no | INTEGER | N | 최근 당첨 회차 | |
 | is_online | BOOLEAN | Y | 온라인 판매처 여부 **[변경]** | |
-| is_active | BOOLEAN | Y | 활성 여부 | |
-| raw_response | JSONB | N | 외부 API 원본 응답 | |
+| is_active | BOOLEAN | Y | 지금 로또를 파는지. 전국 판매점 목록에 있으면 참이고, 참인 판매점만 지도에 보여준다 **[변경]** | |
 | created_at, updated_at | TIMESTAMPTZ | Y | 생성, 수정 시각 | |
-| deleted_at | TIMESTAMPTZ | N | 삭제 시각 | |
 
 * **[변경]** 실제 응답에 값이 없는 `address_part_1`~`address_part_4`를 없앴다.
+* **[변경]** 원문의 `location`, 누적 당첨 횟수, 최근 당첨 회차 컬럼은 두지 않는다. 거리는 위도와 경도로, 횟수는 `winning_stores`에서 조회할 때 계산한다. `sido`와 `sigungu`는 `region`과 `address`에 있고, `deleted_at`은 `is_active`가 대신한다.
 * **[변경]** `is_online`이 참인 판매점은 지도, 주변 조회, 주변 알림에서 제외한다. 당첨 판매점 목록에는 보여준다.
 
 ```sql
--- 판매점 마스터. 지도 기능에 필요한 컬럼(location, 누적 당첨 횟수 등)은 그때 추가한다.
+-- V12에서 eupmyeondong, is_active를 추가했다.
 CREATE TABLE lottery_stores (
     id BIGSERIAL PRIMARY KEY,
     source_store_id VARCHAR(100) NOT NULL,
@@ -435,6 +428,12 @@ CREATE TABLE lottery_stores (
 
 CREATE UNIQUE INDEX ux_lottery_stores_source_store_id
     ON lottery_stores (source_store_id);
+```
+
+전국 판매점은 매달 1일 04:00에 수집한다. 처음 채우거나 바로 갱신하려면 `backend/`에서 아래 명령을 실행한다. 2초에 10곳씩 받아 30분 넘게 걸린다. 모두 받은 다음 한 번에 저장하므로, 도중에 멈추면 저장된 것이 없고 다시 실행해야 한다.
+
+```bash
+./gradlew bootRun --args='--app.store-backfill.enabled=true'
 ```
 
 ## winning_stores
@@ -595,17 +594,13 @@ LATEST_DRAW:{drawNo}:{memberId}
 | `V6__create_batch_job_history.sql` | 회차 자동 저장 배치 |
 | `V7__create_winning_stores.sql` | 회차 화면의 당첨점 |
 | `V8__create_members.sql` | 로그인 |
-| `V9__create_member_lotto_numbers.sql` | 내 번호 |
-| `V10__create_member_lotto_results.sql` | 당첨 결과 |
+| `V9__revoke_supabase_api_access.sql` | 개발 DB를 Supabase로 변경 |
+| `V10__create_member_lotto_numbers.sql` | 내 번호 |
+| `V11__create_member_lotto_results.sql` | 당첨 결과 |
+| `V12__add_sales_info_to_lottery_stores.sql` | 전국 판매점 수집 |
 
 # JPA로 옮길 때 주의할 점
 
 * 원문 엔티티는 `SMALLINT` 컬럼을 `Integer`로 매핑한다. `ddl-auto: validate`에서는 타입이 달라 기동에 실패할 수 있으므로 `@JdbcTypeCode(SqlTypes.SMALLINT)`를 붙이거나 `Short`를 쓴다.
 * `members.id`는 직접 넣는 값이라, Spring Data의 `save()`가 새 회원을 수정으로 판단해 조회를 먼저 실행한다. `Persistable`을 구현하면 피할 수 있다.
 * 원문은 다른 엔티티를 `@ManyToOne` 대신 ID 값으로 들고 있다. 이 방식을 유지하고, 연관관계가 필요하면 LAZY로 둔다. 내 당첨 결과 목록은 번호 세트 이름과 번호도 필요하므로 조인으로 한 번에 조회한다.
-
-# 2차 전에 정할 것
-
-* **PostGIS:** 지도 기능에서 처음 필요하다. 로컬 이미지를 PostGIS가 포함된 것으로 바꾸고, Supabase에서는 `extensions` 스키마에 설치한다.
-* **`location` 컬럼:** 원문은 네이티브 쿼리로 채운다. 위도와 경도에서 자동 계산되는 generated column으로 만들면 JPA로 저장해도 값이 빠지지 않는다.
-* **과거 당첨 판매점:** 1100회부터 저장한다. **[변경]** 누적 당첨 횟수를 1100회부터만 셀지, 262회까지 더 받을지 정한다. `winning_stores.draw_no`가 `lotto_draws`를 참조하므로 999회까지의 판매점을 넣으려면 그 회차도 먼저 저장해야 한다.

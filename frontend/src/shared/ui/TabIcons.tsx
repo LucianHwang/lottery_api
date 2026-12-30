@@ -44,6 +44,19 @@ export function DrawsTabIcon({ filled }: TabIconProps) {
   )
 }
 
+export function QrTabIcon({ filled }: TabIconProps) {
+  return (
+    <TabIcon>
+      <g fill={filled ? 'currentColor' : 'none'}>
+        <rect x="4" y="4" width="6" height="6" rx="1" />
+        <rect x="14" y="4" width="6" height="6" rx="1" />
+        <rect x="4" y="14" width="6" height="6" rx="1" />
+      </g>
+      <path d="M14 14 V16 M14 20 H16 M18 14 H20 V16 M20 20 V20.01" />
+    </TabIcon>
+  )
+}
+
 export function MyNumbersTabIcon({ filled }: TabIconProps) {
   return (
     <TabIcon>

@@ -25,6 +25,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my/lotto-numbers/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 로또 용지의 QR로 번호 저장
+         * @description 용지의 게임을 모두 저장한다. 하나라도 저장할 수 없으면 모두 저장하지 않는다.
+         */
+        post: operations["scan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/members": {
         parameters: {
             query?: never;
@@ -362,6 +382,25 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        TicketScanRequest: {
+            /** @description 로또 용지의 QR에 적힌 주소 */
+            qrText: string;
+        };
+        ApiResponseTicketScanResponse: {
+            success: boolean;
+            data: components["schemas"]["TicketScanResponse"];
+            message?: string;
+        };
+        TicketScanResponse: {
+            /** Format: int32 */
+            drawNo: number;
+            /** Format: date */
+            drawDate: string;
+            /** @description 추첨이 끝난 회차인지 */
+            drawn: boolean;
+            /** @description 저장한 번호. 용지에 적힌 순서 */
+            numbers: components["schemas"]["LottoNumberResponse"][];
         };
         MemberCreateRequest: {
             nickname: string;
@@ -763,6 +802,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseLottoNumberResponse"];
+                };
+            };
+        };
+    };
+    scan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketScanRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTicketScanResponse"];
                 };
             };
         };

@@ -7,6 +7,8 @@ import { resultsKey } from '../results/api.ts'
 export type MyNumber = components['schemas']['LottoNumberResponse']
 export type MyNumberInput = components['schemas']['LottoNumberRequest']
 export type UpcomingDraw = components['schemas']['UpcomingDrawResponse']
+/** 용지의 QR로 저장한 번호 */
+export type ScannedTicket = components['schemas']['TicketScanResponse']
 type MyNumberPage = components['schemas']['PageResponseLottoNumberResponse']
 
 /** 앞으로 확인할 번호를 저장할 수 있는 개수. 서버가 같은 값으로 한 번 더 확인한다. */
@@ -69,6 +71,20 @@ export function useSaveMyNumber(id?: number) {
     onSuccess: (saved) => {
       queryClient.setQueryData(detailKey(userId, saved.id), saved)
       // 기다리지 않는다. 목록 화면은 이전 목록을 먼저 보여주고 새 목록이 오면 바꾼다.
+      void queryClient.invalidateQueries({ queryKey: listKey(userId) })
+      void queryClient.invalidateQueries({ queryKey: resultsKey(userId) })
+    },
+  })
+}
+
+/** 용지의 QR에 적힌 주소를 보내 산 게임을 모두 저장한다. */
+export function useScanTicket() {
+  const userId = useSession()?.user.id
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (qrText: string) =>
+      authedRequest<ScannedTicket>('/my/lotto-numbers/scan', { method: 'POST', body: { qrText } }),
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: listKey(userId) })
       void queryClient.invalidateQueries({ queryKey: resultsKey(userId) })
     },

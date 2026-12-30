@@ -13,6 +13,7 @@ import { NumberEditPage } from './pages/NumberEditPage.tsx'
 import { NumberNewPage } from './pages/NumberNewPage.tsx'
 import { ProfilePage } from './pages/ProfilePage.tsx'
 import { ResetPasswordPage } from './pages/ResetPasswordPage.tsx'
+import { ScanPage } from './pages/ScanPage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { SignupCompletePage } from './pages/SignupCompletePage.tsx'
 import { SignupPage } from './pages/SignupPage.tsx'
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
             element: <RequireMember />,
             children: [
               { path: '/my/numbers', element: <MyNumbersPage /> },
+              { path: '/my/numbers/scan', element: <ScanPage /> },
               { path: '/my/results', element: <MyResultsPage /> },
               { path: '/settings', element: <SettingsPage /> },
             ],

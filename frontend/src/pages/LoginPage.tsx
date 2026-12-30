@@ -7,6 +7,7 @@ import { checkEmail } from '../features/member/validation.ts'
 import { hasCode } from '../shared/api/client.ts'
 import { useSession } from '../shared/auth/session.ts'
 import { supabase } from '../shared/auth/supabase.ts'
+import { PASSWORD_RESET_OPEN } from '../shared/config/features.ts'
 import { focusFirstError } from '../shared/lib/focusFirstError.ts'
 import { BackLink } from '../shared/ui/BackLink.tsx'
 import { FormLayout } from '../shared/ui/FormLayout.tsx'
@@ -95,13 +96,15 @@ export function LoginPage() {
           <OutlineLink large to="/signup" state={state}>
             회원가입
           </OutlineLink>
-          <Link
-            to="/forgot-password"
-            state={state}
-            className="flex h-11 items-center justify-center self-center px-3 text-[15px] font-medium text-sub"
-          >
-            비밀번호를 잊으셨나요?
-          </Link>
+          {PASSWORD_RESET_OPEN && (
+            <Link
+              to="/forgot-password"
+              state={state}
+              className="flex h-11 items-center justify-center self-center px-3 text-[15px] font-medium text-sub"
+            >
+              비밀번호를 잊으셨나요?
+            </Link>
+          )}
         </div>
       </form>
     </FormLayout>

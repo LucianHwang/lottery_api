@@ -19,6 +19,7 @@ import { SignupPage } from './pages/SignupPage.tsx'
 import { StartPage } from './pages/StartPage.tsx'
 import { StoreDetailPage } from './pages/StoreDetailPage.tsx'
 import { WithdrawalPage } from './pages/WithdrawalPage.tsx'
+import { PASSWORD_RESET_OPEN } from './shared/config/features.ts'
 import { AppLayout } from './shared/ui/AppLayout.tsx'
 import { RootLayout } from './shared/ui/RootLayout.tsx'
 
@@ -59,8 +60,12 @@ export const router = createBrowserRouter([
         ],
       },
       { path: '/login', element: <LoginPage /> },
-      { path: '/forgot-password', element: <ForgotPasswordPage /> },
-      { path: '/reset-password', element: <ResetPasswordPage /> },
+      ...(PASSWORD_RESET_OPEN
+        ? [
+            { path: '/forgot-password', element: <ForgotPasswordPage /> },
+            { path: '/reset-password', element: <ResetPasswordPage /> },
+          ]
+        : []),
       { path: '/signup', element: <SignupPage /> },
       { path: '/signup/complete', element: <SignupCompletePage /> },
     ],

@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -52,6 +53,20 @@ class MemberLottoResultServiceTest {
             assertThat(result.getRank()).isEqualTo(5);
             assertThat(result.getPrizeAmount()).isEqualTo(5_000);
         });
+    }
+
+    @Test
+    @DisplayName("용지를 등록하면 그 회차의 결과를 바로 계산하고, 당첨번호가 아직 없으면 넘어간다")
+    void checksTicket() {
+        MemberLottoNumber number = number(7, 10, 18, 23, 33, 40);
+        ReflectionTestUtils.setField(number, "id", 3L);
+        given(drawService.findAll(List.of(1256))).willReturn(List.of(TestDraws.draw1256()));
+
+        Map<Long, MemberLottoResult> results = service.check(List.of(number), 1256);
+
+        assertThat(results).containsOnlyKeys(3L);
+        assertThat(results.get(3L).getRank()).isEqualTo(5);
+        assertThat(service.check(List.of(number), 1257)).isEmpty();
     }
 
     @Test

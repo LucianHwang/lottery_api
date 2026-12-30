@@ -69,9 +69,24 @@ class MemberLottoNumberControllerTest {
     }
 
     @Test
+    @DisplayName("QR 등록은 읽은 값을 그대로 넘기고, 값이 없거나 너무 길면 거절한다")
+    void scans() throws Exception {
+        mockMvc.perform(post(URL + "/scan").with(login()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"qrText\": \"https://qr.dhlottery.co.kr/?v=1\"}")).andExpect(status().isCreated());
+        verify(service).scan(ID, "https://qr.dhlottery.co.kr/?v=1");
+
+        for (String body : List.of("{}", "{\"qrText\": \" \"}", "{\"qrText\": \"" + "1".repeat(501) + "\"}")) {
+            mockMvc.perform(post(URL + "/scan").with(login()).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.code").value("COMMON_VALIDATION_ERROR"));
+        }
+    }
+
+    @Test
     @DisplayName("토큰이 없으면 내 번호 API를 쓸 수 없다")
     void requiresToken() throws Exception {
         mockMvc.perform(get(URL)).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(URL + "/scan")).andExpect(status().isUnauthorized());
         mockMvc.perform(delete(URL + "/1")).andExpect(status().isUnauthorized());
     }
 

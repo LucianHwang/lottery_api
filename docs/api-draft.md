@@ -104,7 +104,7 @@ Authorization: Bearer {Supabase access token}
 | GET | `/notifications/history` | 내 알림 이력 | 필요 | 푸시 도입 시점 **[변경]** |
 | POST | `/internal/batches/draws/{drawNo}/notifications/lotto-results/send` | 당첨 결과 알림 발송 | Batch Secret | 푸시 도입 시점 **[변경]** |
 | POST | `/my/lotto-numbers/parse-text` | 텍스트 번호 파싱 | 필요 | 4차 |
-| POST | `/my/lotto-numbers/scan` | QR/OCR 인식 결과 검증 | 필요 | 4차 |
+| POST | `/my/lotto-numbers/scan` | 로또 용지의 QR로 번호 저장 **[변경]** | 필요 | 3차보다 먼저 **[변경]** |
 | GET | `/admin/batches/history` | 배치 실행 이력 | Admin | 관리자 기능 도입 시점 |
 | POST | `/admin/batches/draws/{drawNo}/rerun` | 배치 수동 재실행 | Admin | 관리자 기능 도입 시점 |
 
@@ -513,13 +513,13 @@ Supabase에서 가입한 뒤 닉네임과 동의 내역을 저장한다. 회원 
 
 ---
 
-# 4차 API 상세
+# 4차에서 앞당긴 API 상세
 
-## QR 번호 등록 **[제안 P16~P19]**
+## QR 번호 등록 **[변경]**
 
 ### POST /my/lotto-numbers/scan
 
-원문은 인식 결과 검증만 하지만, 용지의 게임을 모두 검증하고 한 번에 저장한다. 하나라도 저장할 수 없으면 모두 저장하지 않는다.
+**[변경]** 원문은 인식 결과 검증만 하지만, 용지의 게임을 모두 검증하고 한 번에 저장한다. 하나라도 저장할 수 없으면 모두 저장하지 않는다.
 
 ```json
 { "qrText": "https://qr.dhlottery.co.kr/?v=1257q070914222737q041024252629q020511243141q011030353645q041215162036000000000000000000" }
@@ -538,15 +538,12 @@ QR 값(`v`)의 형식. 2026-12-30에 동행복권 QR 화면(`qr.dhlottery.co.kr`
 * 전체 길이는 79자 또는 87자다. `^\d{4}([msqn]\d{12}){5}(\d{10}|\d{18})$`로 확인한다.
 * 호스트가 `dhlottery.co.kr`이거나 그 하위 도메인인지 확인한다. 서버는 이 주소를 호출하지 않는다.
 * `m`, `s`, `q`는 수동, 반자동, 자동으로 추정하지만 확인하지 못했다. 저장하거나 화면에 보여주지 않는다.
-* `n`인 칸을 먼저 뺀 다음, 남은 칸의 번호 범위와 중복을 저장 API와 같은 규칙으로 확인한다.
+* `n`인 칸을 먼저 뺀 다음, 남은 칸의 번호 범위와 중복을 확인한다. 하나라도 맞지 않거나 산 게임이 없으면 `LOTTO_QR_INVALID`다.
+* 지난 53개 회차와 앞으로 추첨할 5개 회차의 용지만 저장한다. 앞으로 확인할 번호는 직접 입력한 번호와 합쳐 100개까지, 지난 회차는 회차마다 100개까지다.
+* 이름은 "1257회 A"처럼 회차와 산 게임의 순서로 붙인다.
 * `check_from_draw_no`는 용지의 회차로 저장한다. 추첨이 끝난 회차면 저장한 직후 결과를 계산하고, 당첨번호가 아직 없으면 배치가 나중에 계산한다.
 
-| 새 에러 코드 | HTTP | 설명 |
-|---|--:|---|
-| LOTTO_QR_INVALID | 400 | 로또 6/45 용지의 QR이 아님 |
-| LOTTO_QR_ALREADY_SAVED | 409 | 이미 등록한 용지 |
-
-회차가 범위를 벗어나면 `LOTTO_NUMBER_DRAW_NOT_SELECTABLE`, 개수를 넘으면 `LOTTO_NUMBER_LIMIT_EXCEEDED`를 반환한다.
+QR이 로또 6/45 용지의 것이 아니면 `LOTTO_QR_INVALID`, 이미 등록한 용지면 `LOTTO_QR_ALREADY_SAVED`, 회차가 범위를 벗어나면 `LOTTO_NUMBER_DRAW_NOT_SELECTABLE`, 개수를 넘으면 `LOTTO_NUMBER_LIMIT_EXCEEDED`를 반환한다.
 
 ---
 
@@ -580,6 +577,8 @@ QR 값(`v`)의 형식. 2026-12-30에 동행복권 QR 화면(`qr.dhlottery.co.kr`
 | LOTTO_NUMBER_OUT_OF_RANGE | 번호 범위 오류 |
 | LOTTO_NUMBER_DRAW_NOT_SELECTABLE | 고를 수 없는 회차 **[변경]** |
 | LOTTO_NUMBER_ACCESS_DENIED | 다른 사용자의 번호 접근 |
+| LOTTO_QR_INVALID | 로또 6/45 용지의 QR이 아님 **[변경]** |
+| LOTTO_QR_ALREADY_SAVED | 이미 등록한 용지 **[변경]** |
 | DRAW_NOT_FOUND | 회차 정보 없음 |
 | STORE_NOT_FOUND | 판매점 없음 **[변경]** |
 | DRAW_EXTERNAL_API_FAILED | 당첨번호 외부 API 호출 실패 |

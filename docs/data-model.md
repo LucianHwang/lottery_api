@@ -96,6 +96,7 @@ CREATE TABLE members (
 | repeat_weekly | BOOLEAN | Y | 매주 반복 확인 여부 |
 | check_from_draw_no | INTEGER | Y | 이 회차부터 확인. 저장하거나 번호, 회차를 고친 다음 첫 추첨. V11에서 추가 **[변경]** |
 | memo | VARCHAR(500) | N | 메모 |
+| ticket_hash | VARCHAR(64) | N | QR로 등록한 용지의 QR 값(SHA-256). 직접 입력하면 NULL. V13에서 추가 **[변경]** |
 | created_at | TIMESTAMPTZ | Y | 생성 시각 |
 | updated_at | TIMESTAMPTZ | Y | 수정 시각 |
 | deleted_at | TIMESTAMPTZ | N | 삭제 시각 |
@@ -598,6 +599,7 @@ LATEST_DRAW:{drawNo}:{memberId}
 | `V10__create_member_lotto_numbers.sql` | 내 번호 |
 | `V11__create_member_lotto_results.sql` | 당첨 결과 |
 | `V12__add_sales_info_to_lottery_stores.sql` | 전국 판매점 수집 |
+| `V13__add_ticket_hash_to_member_lotto_numbers.sql` | QR로 등록한 용지 구분 |
 
 # JPA로 옮길 때 주의할 점
 

@@ -30,6 +30,11 @@ public interface MemberLottoNumberRepository extends JpaRepository<MemberLottoNu
               and (n.repeatWeekly = true or n.targetDrawNo >= :nextDrawNo)""")
     long countToCheck(UUID memberId, int nextDrawNo);
 
+    /** 한 회차만 확인하는 번호의 수. 삭제한 번호는 세지 않는다. */
+    long countByMemberIdAndTargetDrawNoAndDeletedAtIsNull(UUID memberId, int targetDrawNo);
+
+    boolean existsByMemberIdAndTicketHashAndDeletedAtIsNull(UUID memberId, String ticketHash);
+
     /** 결과가 저장됐지만 아직 맞춰 보지 않은 번호가 있는 회차. 탈퇴한 회원의 번호는 뺀다. */
     @Query("""
             select distinct d.drawNo from LottoDraw d, MemberLottoNumber n

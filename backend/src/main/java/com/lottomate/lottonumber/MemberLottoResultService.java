@@ -67,6 +67,22 @@ public class MemberLottoResultService {
         }
     }
 
+    /**
+     * 이미 추첨한 회차의 용지를 등록했을 때 바로 계산한다. 당첨번호가 아직 저장되지 않았으면 나중에 {@link #checkAll()}이 계산한다.
+     *
+     * @return 번호 ID별 결과
+     */
+    @Transactional
+    Map<Long, MemberLottoResult> check(List<MemberLottoNumber> numbers, int drawNo) {
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        List<MemberLottoResult> results = drawService.findAll(List.of(drawNo)).stream()
+                .flatMap(draw -> numbers.stream().map(number -> new MemberLottoResult(number, draw, now)))
+                .toList();
+        resultRepository.saveAll(results);
+        return results.stream()
+                .collect(Collectors.toMap(result -> result.getLottoNumber().getId(), Function.identity()));
+    }
+
     /** 내 결과가 있는 회차. 최신 회차부터 돌려준다. */
     public List<ResultDrawResponse> getDraws(UUID memberId) {
         memberService.getActive(memberId);

@@ -24,6 +24,8 @@ public enum ErrorCode {
     LOTTO_NUMBER_DUPLICATED(HttpStatus.BAD_REQUEST, "같은 번호를 두 번 고를 수 없습니다."),
     LOTTO_NUMBER_DRAW_NOT_SELECTABLE(HttpStatus.BAD_REQUEST, "고를 수 없는 회차입니다."),
     LOTTO_NUMBER_LIMIT_EXCEEDED(HttpStatus.CONFLICT, "번호는 100개까지 저장할 수 있습니다."),
+    LOTTO_QR_INVALID(HttpStatus.BAD_REQUEST, "로또 6/45 용지의 QR이 아닙니다."),
+    LOTTO_QR_ALREADY_SAVED(HttpStatus.CONFLICT, "이미 등록한 용지입니다."),
 
     DRAW_NOT_FOUND(HttpStatus.NOT_FOUND, "회차 정보를 찾을 수 없습니다."),
     DRAW_EXTERNAL_API_FAILED(HttpStatus.BAD_GATEWAY, "당첨번호를 가져오지 못했습니다."),

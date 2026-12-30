@@ -69,6 +69,10 @@ public class MemberLottoNumber {
     @Column(length = 500)
     private String memo;
 
+    /** QR로 등록한 용지를 구분하는 값. 직접 입력하면 비어 있다. */
+    @Column(updatable = false, length = 64)
+    private String ticketHash;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private OffsetDateTime createdAt;
@@ -88,6 +92,14 @@ public class MemberLottoNumber {
         this.memberId = memberId;
         this.checkFromDrawNo = nextDrawNo;
         change(title, numbers, targetDrawNo, memo, nextDrawNo);
+    }
+
+    /** 용지의 한 게임. 산 회차가 적혀 있으므로 이미 추첨한 회차여도 그 회차를 확인한다. */
+    static MemberLottoNumber ofTicket(UUID memberId, String title, List<Integer> numbers, LottoTicket ticket) {
+        MemberLottoNumber number = new MemberLottoNumber(memberId, title, numbers, ticket.drawNo(), null,
+                ticket.drawNo());
+        number.ticketHash = ticket.hash();
+        return number;
     }
 
     /**
@@ -150,6 +162,10 @@ public class MemberLottoNumber {
 
     public String getMemo() {
         return memo;
+    }
+
+    public String getTicketHash() {
+        return ticketHash;
     }
 
     public OffsetDateTime getCreatedAt() {

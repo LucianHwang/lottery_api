@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -30,6 +31,7 @@ import com.lottomate.common.error.BusinessException;
 import com.lottomate.common.error.ErrorCode;
 import com.lottomate.lottonumber.dto.LottoNumberRequest;
 import com.lottomate.lottonumber.dto.LottoNumberResponse;
+import com.lottomate.lottonumber.dto.TicketScanResponse;
 import com.lottomate.member.MemberService;
 
 /** 2026-12-28(월) 기준. 다음 회차는 1257회다. */
@@ -50,6 +52,13 @@ class MemberLottoNumberServiceTest {
         given(repository.saveAndFlush(any())).willAnswer(call -> {
             ReflectionTestUtils.setField(call.<Object>getArgument(0), "id", 1L);
             return call.getArgument(0);
+        });
+        given(repository.saveAllAndFlush(any())).willAnswer(call -> {
+            List<MemberLottoNumber> numbers = call.getArgument(0);
+            for (int i = 0; i < numbers.size(); i++) {
+                ReflectionTestUtils.setField(numbers.get(i), "id", i + 1L);
+            }
+            return numbers;
         });
     }
 
@@ -186,6 +195,78 @@ class MemberLottoNumberServiceTest {
 
         assertThat(number.getDeletedAt()).isNotNull();
         assertError(() -> service.delete(MEMBER, 2), ErrorCode.LOTTO_NUMBER_NOT_FOUND);
+    }
+
+    @Test
+    @DisplayName("용지의 게임마다 회차와 순서로 이름을 붙여 그 회차만 확인하게 저장한다")
+    void scansTicket() {
+        TicketScanResponse saved = service.scan(MEMBER, ticket(1257));
+
+        assertThat(saved.drawNo()).isEqualTo(1257);
+        assertThat(saved.drawDate()).isEqualTo(LocalDate.of(2027, 1, 2));
+        assertThat(saved.drawn()).isFalse();
+        assertThat(saved.numbers()).extracting(LottoNumberResponse::title).containsExactly("1257회 A", "1257회 B");
+        // 목록은 ID가 큰 번호부터 보여주므로 A의 ID가 더 커야 한다.
+        assertThat(saved.numbers()).extracting(LottoNumberResponse::id).containsExactly(2L, 1L);
+        assertThat(saved.numbers()).allSatisfy(number -> {
+            assertThat(number.targetDrawNo()).isEqualTo(1257);
+            assertThat(number.repeatWeekly()).isFalse();
+        });
+        verify(resultService, never()).check(any(), anyInt());
+    }
+
+    @Test
+    @DisplayName("이미 추첨한 회차의 용지는 그 회차부터 확인하고 결과를 함께 돌려준다")
+    void scansDrawnTicket() {
+        given(resultService.check(anyList(), anyInt())).willAnswer(call -> {
+            List<MemberLottoNumber> numbers = call.getArgument(0);
+            assertThat(numbers).extracting(MemberLottoNumber::getCheckFromDrawNo).containsOnly(1256);
+            return Map.of(numbers.get(0).getId(), new MemberLottoResult(numbers.get(0), TestDraws.draw1256(), null));
+        });
+
+        TicketScanResponse saved = service.scan(MEMBER, ticket(1256));
+
+        assertThat(saved.drawn()).isTrue();
+        assertThat(saved.numbers().get(0).latestResult().drawNo()).isEqualTo(1256);
+        // 당첨번호가 아직 없으면 결과 없이 저장한다.
+        assertThat(saved.numbers().get(1).latestResult()).isNull();
+    }
+
+    @Test
+    @DisplayName("용지는 지난 53개 회차와 앞으로 추첨할 5개 회차만 등록할 수 있다")
+    void limitsDrawsOfTicket() {
+        assertThat(service.scan(MEMBER, ticket(1204)).numbers()).hasSize(2);
+        assertThat(service.scan(MEMBER, ticket(1261)).numbers()).hasSize(2);
+        assertError(() -> service.scan(MEMBER, ticket(1203)), ErrorCode.LOTTO_NUMBER_DRAW_NOT_SELECTABLE);
+        assertError(() -> service.scan(MEMBER, ticket(1262)), ErrorCode.LOTTO_NUMBER_DRAW_NOT_SELECTABLE);
+    }
+
+    @Test
+    @DisplayName("이미 등록한 용지는 다시 저장하지 않는다")
+    void rejectsSavedTicket() {
+        given(repository.existsByMemberIdAndTicketHashAndDeletedAtIsNull(MEMBER,
+                LottoTicket.parse(ticket(1257)).hash())).willReturn(true);
+
+        assertError(() -> service.scan(MEMBER, ticket(1257)), ErrorCode.LOTTO_QR_ALREADY_SAVED);
+        verify(repository, never()).saveAllAndFlush(any());
+    }
+
+    @Test
+    @DisplayName("용지의 게임을 모두 저장할 자리가 없으면 하나도 저장하지 않는다")
+    void rejectsTicketOverLimit() {
+        given(repository.countToCheck(MEMBER, 1257)).willReturn(98L, 99L);
+        given(repository.countByMemberIdAndTargetDrawNoAndDeletedAtIsNull(MEMBER, 1256)).willReturn(98L, 99L);
+
+        for (int drawNo : List.of(1257, 1256)) {
+            assertThat(service.scan(MEMBER, ticket(drawNo)).numbers()).hasSize(2);
+            assertError(() -> service.scan(MEMBER, ticket(drawNo)), ErrorCode.LOTTO_NUMBER_LIMIT_EXCEEDED);
+        }
+    }
+
+    /** 2게임을 산 용지 */
+    private static String ticket(int drawNo) {
+        return "https://qr.dhlottery.co.kr/?v=" + drawNo + "q070914222737q041024252629"
+                + "n000000000000".repeat(3) + "000000000000000000";
     }
 
     private MemberLottoNumber stored(UUID memberId, Integer targetDrawNo) {

@@ -20,6 +20,8 @@ import com.lottomate.common.api.ApiResponse;
 import com.lottomate.common.api.PageResponse;
 import com.lottomate.lottonumber.dto.LottoNumberRequest;
 import com.lottomate.lottonumber.dto.LottoNumberResponse;
+import com.lottomate.lottonumber.dto.TicketScanRequest;
+import com.lottomate.lottonumber.dto.TicketScanResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -58,6 +60,14 @@ public class MemberLottoNumberController {
     public ApiResponse<LottoNumberResponse> create(@AuthenticationPrincipal Jwt token,
             @Valid @RequestBody LottoNumberRequest request) {
         return ApiResponse.ok(service.create(memberId(token), request));
+    }
+
+    @Operation(summary = "로또 용지의 QR로 번호 저장", description = "용지의 게임을 모두 저장한다. 하나라도 저장할 수 없으면 모두 저장하지 않는다.")
+    @PostMapping("/scan")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<TicketScanResponse> scan(@AuthenticationPrincipal Jwt token,
+            @Valid @RequestBody TicketScanRequest request) {
+        return ApiResponse.ok(service.scan(memberId(token), request.qrText()));
     }
 
     @Operation(summary = "내 번호 수정")

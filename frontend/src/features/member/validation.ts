@@ -14,7 +14,7 @@ export function checkNewPassword(password: string): Problem {
 
 export function checkPasswordAgain(password: string, again: string): Problem {
   if (!again) return '비밀번호를 한 번 더 입력해 주세요.'
-  return password === again ? undefined : '비밀번호가 서로 달라요.'
+  return password === again ? undefined : '비밀번호가 일치하지 않습니다.'
 }
 
 export function checkNickname(nickname: string): Problem {

@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { PasswordAgainField } from '../features/member/PasswordAgainField.tsx'
 import { checkNewPassword, checkPasswordAgain } from '../features/member/validation.ts'
 import { useSession } from '../shared/auth/session.ts'
 import { openedFromRecoveryLink, supabase } from '../shared/auth/supabase.ts'
@@ -74,10 +75,9 @@ export function ResetPasswordPage() {
           onChange={setPassword}
           error={shown.password}
         />
-        <TextField
+        <PasswordAgainField
           label="새 비밀번호 확인"
-          type="password"
-          autoComplete="new-password"
+          password={password}
           value={passwordAgain}
           onChange={setPasswordAgain}
           error={shown.passwordAgain}

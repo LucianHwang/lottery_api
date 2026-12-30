@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { AgreementFields } from '../features/member/AgreementFields.tsx'
 import { meKey, registerMember } from '../features/member/api.ts'
+import { PasswordAgainField } from '../features/member/PasswordAgainField.tsx'
 import { useReturnTo } from '../features/member/useReturnTo.ts'
 import {
   checkAgreements,
@@ -122,10 +123,9 @@ export function SignupPage() {
           onChange={setPassword}
           error={shown.password}
         />
-        <TextField
+        <PasswordAgainField
           label="비밀번호 확인"
-          type="password"
-          autoComplete="new-password"
+          password={password}
           value={passwordAgain}
           onChange={setPasswordAgain}
           error={shown.passwordAgain}
